@@ -1,3 +1,4 @@
+import { useNoticeItems } from "@/lib/notification-selection";
 import { useEffect, useState, type FormEvent } from "react";
 import { AutoLinkText } from "@/components/auto-link-text";
 import { useSearch } from "wouter";
@@ -293,7 +294,7 @@ export default function RecursosPage() {
       query: { queryKey: getListResourcesQueryKey(params), refetchOnMount: "always", refetchOnWindowFocus: true },
     });
   const centerIds = new Set((centersQuery.data ?? []).map((center) => center.id));
-  const periodResources = allResources.filter((resource) => {
+  const datedResources = allResources.filter((resource) => {
     if (!matchesDashboardPeriod(resource.createdAt, searchParams)) return false;
     if (!month) return true;
     const date = resource.createdAt ? new Date(resource.createdAt) : null;
@@ -303,6 +304,7 @@ export default function RecursosPage() {
       date.toISOString().slice(0, 7) === month
     );
   });
+  const periodResources = useNoticeItems(datedResources);
   const resources = periodResources.filter((resource) =>
     !dashboardDrilldown ||
     (resource.centerId != null && centerIds.has(resource.centerId)),

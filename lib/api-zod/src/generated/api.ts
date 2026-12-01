@@ -8,6 +8,68 @@
 import * as zod from 'zod';
 
 
+/**
+ * @summary Actividad personal autorizada del curso activo, sin caché compartida
+ */
+export const getMyCollaborativeWorkQueryOffsetDefault = 0;
+export const getMyCollaborativeWorkQueryOffsetMin = 0;
+export const getMyCollaborativeWorkQueryOffsetMax = 10000;
+
+export const getMyCollaborativeWorkQueryActivityOffsetDefault = 0;
+export const getMyCollaborativeWorkQueryActivityOffsetMin = 0;
+export const getMyCollaborativeWorkQueryActivityOffsetMax = 10000;
+
+export const getMyCollaborativeWorkQueryQMax = 100;
+
+export const getMyCollaborativeWorkQueryStateDefault = `all`;
+
+export const GetMyCollaborativeWorkQueryParams = zod.object({
+  "offset": zod.coerce.number().int().min(getMyCollaborativeWorkQueryOffsetMin).max(getMyCollaborativeWorkQueryOffsetMax).default(getMyCollaborativeWorkQueryOffsetDefault),
+  "activityOffset": zod.coerce.number().int().min(getMyCollaborativeWorkQueryActivityOffsetMin).max(getMyCollaborativeWorkQueryActivityOffsetMax).default(getMyCollaborativeWorkQueryActivityOffsetDefault),
+  "q": zod.coerce.string().max(getMyCollaborativeWorkQueryQMax).optional(),
+  "state": zod.enum(['all', 'new', 'pending', 'read', 'recent']).default(getMyCollaborativeWorkQueryStateDefault)
+})
+
+export const GetMyCollaborativeWorkResponse = zod.object({
+  "generatedAt": zod.coerce.date(),
+  "academicYear": zod.string().nullable(),
+  "scopeLabel": zod.string(),
+  "modules": zod.array(zod.object({
+  "id": zod.number().int(),
+  "code": zod.string().nullable(),
+  "name": zod.string(),
+  "cycleName": zod.string().nullable(),
+  "coordinators": zod.array(zod.string()),
+  "people": zod.number().int(),
+  "centers": zod.number().int(),
+  "links": zod.array(zod.object({
+  "label": zod.string(),
+  "href": zod.string(),
+  "mobileHref": zod.string().optional()
+}))
+})),
+  "moduleTotal": zod.number().int(),
+  "hasMoreModules": zod.boolean(),
+  "sources": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['ok', 'error']),
+  "hasMore": zod.boolean(),
+  "href": zod.string(),
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "state": zod.enum(['new', 'pending', 'read', 'recent']),
+  "href": zod.string(),
+  "mobileHref": zod.string().optional(),
+  "occurredAt": zod.coerce.date(),
+  "moduleId": zod.number().int().nullable()
+}))
+})),
+  "unavailableCapabilities": zod.array(zod.string())
+})
+
+
 export const listNormativaQueryStatusDefault = `pending`;
 export const listNormativaQueryOffsetDefault = 0;
 export const listNormativaQueryOffsetMin = 0;

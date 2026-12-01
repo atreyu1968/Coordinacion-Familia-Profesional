@@ -50,6 +50,26 @@ tags:
     description: Private coordinator task follow-up from minutes, messages and email
 
 paths:
+  /my-collaborative-work:
+    get:
+      operationId: getMyCollaborativeWork
+      tags: [academics]
+      summary: Actividad personal autorizada del curso activo, sin caché compartida
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 10000, default: 0 } }
+        - { name: activityOffset, in: query, schema: { type: integer, minimum: 0, maximum: 10000, default: 0 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: state, in: query, schema: { type: string, enum: [all, new, pending, read, recent], default: all } }
+      responses:
+        "200":
+          description: Módulos y actividad; cada origen indica sus propios fallos y límites
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollaborativeWork" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
   /wiki/normativa:
     get:
       operationId: listNormativa
@@ -6679,6 +6699,58 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    CollaborativeWorkLink:
+      type: object
+      required: [label, href]
+      properties:
+        label: { type: string }
+        href: { type: string }
+        mobileHref: { type: string }
+    CollaborativeWorkModule:
+      type: object
+      required: [id, code, name, cycleName, coordinators, people, centers, links]
+      properties:
+        id: { type: integer }
+        code: { type: ["string", "null"] }
+        name: { type: string }
+        cycleName: { type: ["string", "null"] }
+        coordinators: { type: array, items: { type: string } }
+        people: { type: integer }
+        centers: { type: integer }
+        links: { type: array, items: { $ref: "#/components/schemas/CollaborativeWorkLink" } }
+    CollaborativeWorkItem:
+      type: object
+      required: [id, title, state, href, occurredAt, moduleId]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        state: { type: string, enum: [new, pending, read, recent] }
+        href: { type: string }
+        mobileHref: { type: string }
+        occurredAt: { type: string, format: date-time }
+        moduleId: { type: ["integer", "null"] }
+    CollaborativeWorkSource:
+      type: object
+      required: [key, label, status, hasMore, items, href]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        status: { type: string, enum: [ok, error] }
+        hasMore: { type: boolean }
+        href: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/CollaborativeWorkItem" } }
+    CollaborativeWork:
+      type: object
+      required: [generatedAt, academicYear, scopeLabel, modules, moduleTotal, hasMoreModules, sources, unavailableCapabilities]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        academicYear: { type: ["string", "null"] }
+        scopeLabel: { type: string }
+        modules: { type: array, items: { $ref: "#/components/schemas/CollaborativeWorkModule" } }
+        moduleTotal: { type: integer }
+        hasMoreModules: { type: boolean }
+        sources: { type: array, items: { $ref: "#/components/schemas/CollaborativeWorkSource" } }
+        unavailableCapabilities: { type: array, items: { type: string } }
     NormativaReview:
       type: object
       required: [status, reviewNote, expectedStatus]

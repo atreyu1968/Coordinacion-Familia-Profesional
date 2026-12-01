@@ -5,6 +5,10 @@ y el [acta de pruebas](colaboracion-integral-validacion.md).
 El registro describe el orden autorizado del encargo; **esta entrega termina
 en la auditoría**, sin empezar las fases funcionales posteriores.
 
+Actualización posterior: la fase de entrada personal está descrita en
+[Mi trabajo colaborativo](mi-trabajo-colaborativo.md), con sus permisos,
+pruebas y límites. El contenido siguiente conserva el registro de la auditoría.
+
 ## Matriz de autoridad territorial y modular
 
 Comportamiento observado en `middlewares/auth.ts`, `routes/forums.ts`,

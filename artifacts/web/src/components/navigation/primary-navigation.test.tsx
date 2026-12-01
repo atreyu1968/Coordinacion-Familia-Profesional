@@ -13,7 +13,7 @@ afterEach(cleanup);
 describe("grouped navigation and role visibility", () => {
   const common = ["/", "/usuarios", "/academica", "/eventos", CORPORATE_EMAIL_URL, "/videoconferencias",
     "/anuncios", "/chat", "/espacio", "/documentacion", "/foros", "/encuestas", "/formularios",
-    "/recursos", "/sugerencias", "/app-movil", "/mis-certificados", "/autodirigido"];
+    "/recursos", "/sugerencias", "/app-movil", "/mis-certificados", "/autodirigido", "/mi-trabajo"];
   it.each(["teacher", "department_head", "coordinator", "superadmin"])("retains every existing visible route for %s without duplicates", role => {
     const expected = [...common];
     if (role !== "superadmin") expected.push("/centros");

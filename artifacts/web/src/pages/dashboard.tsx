@@ -598,6 +598,18 @@ export default function DashboardPage() {
         </Alert>
       )}
 
+      <Link
+        href="/mi-trabajo"
+        data-testid="link-mi-trabajo"
+        className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span>
+          <span className="font-semibold text-primary">Mi trabajo colaborativo</span>
+          <span className="block text-xs text-muted-foreground">Novedades y pendientes de tus módulos del curso activo</span>
+        </span>
+        <span aria-hidden="true" className="text-primary">&rarr;</span>
+      </Link>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
           c.href ? (

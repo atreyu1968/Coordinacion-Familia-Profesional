@@ -11,6 +11,8 @@ export default defineConfig({
     alias: {
       "@": path.resolve(dirname, "src"),
       "react-native": path.resolve(dirname, "src/test/react-native-mock.tsx"),
+      "@expo/vector-icons": path.resolve(dirname, "src/test/expo-vector-icons-stub.tsx"),
+      "expo-router": path.resolve(dirname, "src/test/expo-router-stub.ts"),
     },
   },
   test: {

@@ -3,7 +3,7 @@ import {
   GraduationCap, BarChart, Calendar, BookCheck, Video, Megaphone, FileText,
   ClipboardList, FolderOpen, FolderKanban, BookText, Sparkles, Smartphone,
   BookOpen, MessageSquarePlus, MessagesSquare, MessageCircle, Award,
-  CheckSquare, Network, Radio, Workflow, LibraryBig, ShieldCheck, ContactRound,
+  CheckSquare, Network, Activity, Radio, Workflow, LibraryBig, ShieldCheck, ContactRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -35,6 +35,7 @@ export function getNavigationGroups(role: string): NavigationGroup[] {
         { label: "Usuarios", path: "/usuarios", icon: Users },
         { label: "Centros", path: "/centros", icon: Building2, visible: role !== "superadmin" },
         { label: "Coordinación académica", path: "/academica", icon: GraduationCap },
+        { label: "Mi trabajo colaborativo", path: "/mi-trabajo", icon: Activity },
       ],
     },
     {

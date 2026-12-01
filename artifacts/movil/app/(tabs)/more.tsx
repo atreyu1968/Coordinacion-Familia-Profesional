@@ -68,6 +68,7 @@ export default function MoreScreen() {
   }[] = [
     { icon: "calendar", label: "Eventos", description: "Actividades y reuniones de la red", onPress: () => router.push("/eventos") },
     { icon: "video", label: "Videoconferencias", onPress: () => router.push("/videoconferencias") },
+    { icon: "activity", label: "Mi trabajo colaborativo", description: "Novedades y pendientes de tus módulos", onPress: () => router.push("/mi-trabajo") },
     { icon: "book-open", label: "Mis módulos", onPress: () => router.push("/modulos") },
     { icon: "folder", label: "Espacios colaborativos", description: "Archivos y PDF de Nextcloud", onPress: () => router.push("/espacios-colaborativos") },
     { icon: "book-open", label: "Cursos autodirigidos", description: "Consulta el catálogo; realiza los cursos en la web", onPress: () => router.push("/lms") },

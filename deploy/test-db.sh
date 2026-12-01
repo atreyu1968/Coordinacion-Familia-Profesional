@@ -5,9 +5,9 @@ set -euo pipefail
 
 # Audit only: discard inherited database, provider and push credentials before
 # starting the existing temporary-cluster mechanism. Never source an app .env.
-if [[ "${1:-}" == "--collaboration-audit-only" && "${COORDINA_AUDIT_CLEAN:-}" != 1 ]]; then
+if [[ ( "${1:-}" == "--collaboration-audit-only" || "${1:-}" == "--collaborative-work-only" ) && "${COORDINA_AUDIT_CLEAN:-}" != 1 ]]; then
   exec env -i PATH="${PATH}" LANG=C.UTF-8 TMPDIR=/tmp \
-    COORDINA_AUDIT_CLEAN=1 bash "$0" --collaboration-audit-only "${2:-}"
+    COORDINA_AUDIT_CLEAN=1 bash "$0" "${1}" "${2:-}"
 fi
 
 if [[ "${EUID}" -eq 0 ]]; then
@@ -63,6 +63,32 @@ seed_reference_data_database() {
   DATABASE_URL="postgresql://postgres@localhost:${PORT}/${name}?host=${SOCKET_DIR}" \
     pnpm --filter @workspace/scripts run seed-reference-data
 }
+
+if [[ "${1:-}" == "--collaborative-work-only" ]]; then
+  export HOME="${TEST_ROOT}/home" TMPDIR="${TEST_ROOT}/tmp"
+  mkdir -m 700 "${HOME}" "${TEST_ROOT}/storage" "${TMPDIR}"
+  export COORDINA_AUDIT_ROOT="${TEST_ROOT}"
+  export NODE_OPTIONS="--require=${SCRIPT_DIR}/collaboration-audit-network.cjs"
+  export NODE_ENV=test STORAGE_DRIVER=local LOCAL_STORAGE_DIR="${TEST_ROOT}/storage"
+  export JWT_SECRET=fictional-work-test-key-not-for-production
+  create_test_database coordina_collaborative_work
+  DATABASE_URL="postgresql://postgres@localhost:${PORT}/coordina_collaborative_work?host=${SOCKET_DIR}"
+  export DATABASE_URL DB_BACKUP_DIR="${BACKUP_DIR}"
+  identity="$(psql --no-password --no-psqlrc -At --set=ON_ERROR_STOP=1 "${DATABASE_URL}" \
+    -c "SELECT current_database()='coordina_collaborative_work'
+      AND current_setting('data_directory')='${PGDATA}'
+      AND current_setting('unix_socket_directories')='${SOCKET_DIR}'
+      AND current_setting('listen_addresses')='' AND inet_server_addr() IS NULL")"
+  [[ "${identity}" == t ]] || { echo "Work test isolation identity failed" >&2; exit 1; }
+  migrate_database coordina_collaborative_work
+  migrate_database coordina_collaborative_work
+  psql --no-password --no-psqlrc --set=ON_ERROR_STOP=1 "${DATABASE_URL}" <<'SQL'
+    INSERT INTO academic_years(name) VALUES ('2026/2027');
+    INSERT INTO integration_settings(active_academic_year) VALUES ('2026/2027');
+SQL
+  pnpm --filter @workspace/api-server exec vitest run test/collaborative-work.test.ts
+  exit 0
+fi
 
 if [[ "${1:-}" == "--collaboration-audit-only" ]]; then
   export HOME="${TEST_ROOT}/home"

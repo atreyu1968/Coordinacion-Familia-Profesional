@@ -47,7 +47,7 @@ async function audit(store: Store, a: Agreement, actorId: number) {
   await store.insert(revisions).values({ agreementId: a.id, revision: a.revision, version: a.version,
     snapshot: { agreement: record(a), participation: counts }, actorId, publishedPageId: a.publishedPageId });
 }
-async function workspace(threadId: number, moduleId: number, user: User) {
+export async function workspace(threadId: number, moduleId: number, user: User) {
   const [a, state, participants] = await Promise.all([
     current(db, threadId), structure(db, moduleId, user), agreementParticipants(moduleId),
   ]);

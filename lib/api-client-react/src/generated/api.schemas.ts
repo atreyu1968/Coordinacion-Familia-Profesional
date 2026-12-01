@@ -5,6 +5,75 @@
  * Coordina ADG API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface CollaborativeWorkLink {
+  label: string;
+  href: string;
+  mobileHref?: string;
+}
+
+export interface CollaborativeWorkModule {
+  id: number;
+  /** @nullable */
+  code: string | null;
+  name: string;
+  /** @nullable */
+  cycleName: string | null;
+  coordinators: string[];
+  people: number;
+  centers: number;
+  links: CollaborativeWorkLink[];
+}
+
+export type CollaborativeWorkItemState = typeof CollaborativeWorkItemState[keyof typeof CollaborativeWorkItemState];
+
+
+export const CollaborativeWorkItemState = {
+  new: 'new',
+  pending: 'pending',
+  read: 'read',
+  recent: 'recent',
+} as const;
+
+export interface CollaborativeWorkItem {
+  id: string;
+  title: string;
+  state: CollaborativeWorkItemState;
+  href: string;
+  mobileHref?: string;
+  occurredAt: string;
+  /** @nullable */
+  moduleId: number | null;
+}
+
+export type CollaborativeWorkSourceStatus = typeof CollaborativeWorkSourceStatus[keyof typeof CollaborativeWorkSourceStatus];
+
+
+export const CollaborativeWorkSourceStatus = {
+  ok: 'ok',
+  error: 'error',
+} as const;
+
+export interface CollaborativeWorkSource {
+  key: string;
+  label: string;
+  status: CollaborativeWorkSourceStatus;
+  hasMore: boolean;
+  href: string;
+  items: CollaborativeWorkItem[];
+}
+
+export interface CollaborativeWork {
+  generatedAt: string;
+  /** @nullable */
+  academicYear: string | null;
+  scopeLabel: string;
+  modules: CollaborativeWorkModule[];
+  moduleTotal: number;
+  hasMoreModules: boolean;
+  sources: CollaborativeWorkSource[];
+  unavailableCapabilities: string[];
+}
+
 export type NormativaReviewStatus = typeof NormativaReviewStatus[keyof typeof NormativaReviewStatus];
 
 
@@ -4832,6 +4901,35 @@ export type MunicipalityQueryParameter = number;
 export type CenterQueryParameter = number;
 
 export type SearchQueryParameter = string;
+
+export type GetMyCollaborativeWorkParams = {
+/**
+ * @minimum 0
+ * @maximum 10000
+ */
+offset?: number;
+/**
+ * @minimum 0
+ * @maximum 10000
+ */
+activityOffset?: number;
+/**
+ * @maxLength 100
+ */
+q?: string;
+state?: GetMyCollaborativeWorkState;
+};
+
+export type GetMyCollaborativeWorkState = typeof GetMyCollaborativeWorkState[keyof typeof GetMyCollaborativeWorkState];
+
+
+export const GetMyCollaborativeWorkState = {
+  all: 'all',
+  new: 'new',
+  pending: 'pending',
+  read: 'read',
+  recent: 'recent',
+} as const;
 
 export type ListNormativaParams = {
 status?: ListNormativaStatus;

@@ -71,6 +71,7 @@ import type {
   CollaborativeSpaceHistory,
   CollaborativeSpaceInfoInput,
   CollaborativeSpaceMembersInput,
+  CollaborativeWork,
   CommitLmsScormSessionParams,
   CompanyAlert,
   CompanyAlertCreated,
@@ -168,6 +169,7 @@ import type {
   GetDashboardSummaryParams,
   GetForumCurriculumHistoryParams,
   GetLmsScormSessionParams,
+  GetMyCollaborativeWorkParams,
   GetMyTeachingProfileParams,
   Group,
   HealthStatus,
@@ -370,6 +372,114 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetMyCollaborativeWorkUrl = (params?: GetMyCollaborativeWorkParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/my-collaborative-work?${stringifiedParams}` : `/api/my-collaborative-work`
+}
+
+/**
+ * @summary Actividad personal autorizada del curso activo, sin caché compartida
+ */
+export const getMyCollaborativeWork = async (params?: GetMyCollaborativeWorkParams, options?: Parameters<typeof customFetch>[1]): Promise<CollaborativeWork> => {
+
+  return customFetch<CollaborativeWork>(getGetMyCollaborativeWorkUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyCollaborativeWorkQueryKey = (params?: GetMyCollaborativeWorkParams,) => {
+    return [
+    `/api/my-collaborative-work`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMyCollaborativeWorkQueryOptions = <TData = Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError = ErrorType<ErrorResponse>>(params?: GetMyCollaborativeWorkParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyCollaborativeWorkQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyCollaborativeWork>>> = ({ signal }) => getMyCollaborativeWork(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyCollaborativeWorkQueryResult = NonNullable<Awaited<ReturnType<typeof getMyCollaborativeWork>>>
+export type GetMyCollaborativeWorkQueryError = ErrorType<ErrorResponse>
+
+
+export function useGetMyCollaborativeWork<TData = Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError = ErrorType<ErrorResponse>>(
+ params: undefined |  GetMyCollaborativeWorkParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyCollaborativeWork>>,
+          TError,
+          Awaited<ReturnType<typeof getMyCollaborativeWork>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyCollaborativeWork<TData = Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetMyCollaborativeWorkParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyCollaborativeWork>>,
+          TError,
+          Awaited<ReturnType<typeof getMyCollaborativeWork>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyCollaborativeWork<TData = Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetMyCollaborativeWorkParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Actividad personal autorizada del curso activo, sin caché compartida
+ */
+
+export function useGetMyCollaborativeWork<TData = Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetMyCollaborativeWorkParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCollaborativeWork>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyCollaborativeWorkQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListNormativaUrl = (params?: ListNormativaParams,) => {
   const normalizedParams = new URLSearchParams();

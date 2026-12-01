@@ -41,6 +41,7 @@ const SugerenciasPage = lazy(() => import("@/pages/sugerencias"));
 const MemoriasPage = lazy(() => import("@/pages/memorias"));
 const AsistenteIaPage = lazy(() => import("@/pages/asistente-ia"));
 const AppMovilPage = lazy(() => import("@/pages/app-movil"));
+const MiTrabajoPage = lazy(() => import("@/pages/mi-trabajo"));
 const MisCertificadosPage = lazy(() => import("@/pages/mis-certificados"));
 const CoordinatorMailPage = lazy(() => import("@/components/coordinator-mail/coordinator-mail"));
 const CoordinatorTasksPage = lazy(() => import("@/pages/coordinator-tasks"));
@@ -97,6 +98,7 @@ function AuthedRoutes() {
           <Route path="/asistente-ia" component={AsistenteIaPage} />
           <Route path="/app-movil" component={AppMovilPage} />
           <Route path="/autodirigido" component={AutodirigidoPage} />
+          <Route path="/mi-trabajo" component={MiTrabajoPage} />
           <Route path="/mis-certificados" component={MisCertificadosPage} />
           <Route path="/asuntos-correo" component={CoordinatorMailPage} />
           <Route path="/asuntos-correo/:id" component={CoordinatorMailPage} />
