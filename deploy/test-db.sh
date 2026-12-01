@@ -3,6 +3,13 @@
 # Run as an unprivileged user; this script never contacts a configured/shared DB.
 set -euo pipefail
 
+# Audit only: discard inherited database, provider and push credentials before
+# starting the existing temporary-cluster mechanism. Never source an app .env.
+if [[ "${1:-}" == "--collaboration-audit-only" && "${COORDINA_AUDIT_CLEAN:-}" != 1 ]]; then
+  exec env -i PATH="${PATH}" LANG=C.UTF-8 TMPDIR=/tmp \
+    COORDINA_AUDIT_CLEAN=1 bash "$0" --collaboration-audit-only "${2:-}"
+fi
+
 if [[ "${EUID}" -eq 0 ]]; then
   echo "Run this isolated database test as an unprivileged user, not root." >&2
   exit 1
@@ -56,6 +63,91 @@ seed_reference_data_database() {
   DATABASE_URL="postgresql://postgres@localhost:${PORT}/${name}?host=${SOCKET_DIR}" \
     pnpm --filter @workspace/scripts run seed-reference-data
 }
+
+if [[ "${1:-}" == "--collaboration-audit-only" ]]; then
+  export HOME="${TEST_ROOT}/home"
+  export TMPDIR="${TEST_ROOT}/tmp"
+  mkdir -m 700 "${HOME}" "${TEST_ROOT}/storage" "${TMPDIR}"
+  export COORDINA_AUDIT_ROOT="${TEST_ROOT}"
+  export NODE_OPTIONS="--require=${SCRIPT_DIR}/collaboration-audit-network.cjs"
+  export NODE_ENV=test STORAGE_DRIVER=local LOCAL_STORAGE_DIR="${TEST_ROOT}/storage"
+  export JWT_SECRET=fictional-audit-key-not-for-production
+  create_test_database coordina_collaboration_audit
+  DATABASE_URL="postgresql://postgres@localhost:${PORT}/coordina_collaboration_audit?host=${SOCKET_DIR}"
+  export DATABASE_URL DB_BACKUP_DIR="${BACKUP_DIR}"
+  # Check the actual server, not just an environment flag, before any migration
+  # or fixture. It must be our empty database on our Unix-only temporary cluster.
+  identity="$(psql --no-password --no-psqlrc -At --set=ON_ERROR_STOP=1 "${DATABASE_URL}" \
+    -c "SELECT current_database()='coordina_collaboration_audit'
+      AND current_setting('data_directory')='${PGDATA}'
+      AND current_setting('unix_socket_directories')='${SOCKET_DIR}'
+      AND current_setting('listen_addresses')=''
+      AND inet_server_addr() IS NULL
+      AND NOT EXISTS (SELECT 1 FROM pg_class WHERE relnamespace='public'::regnamespace)")"
+  [[ "${identity}" == t ]] || { echo "Audit isolation identity failed" >&2; exit 1; }
+  echo "AUDIT: verified empty database, private data directory and Unix-only server"
+  node "${SCRIPT_DIR}/collaboration-audit-network.test.cjs"
+  migrate_database coordina_collaboration_audit
+  psql --no-password --no-psqlrc --set=ON_ERROR_STOP=1 "${DATABASE_URL}" <<'SQL'
+    INSERT INTO academic_years(name) VALUES ('2026/2027');
+    INSERT INTO integration_settings(active_academic_year) VALUES ('2026/2027');
+    CREATE TABLE audit_preservation(id integer PRIMARY KEY, payload text NOT NULL);
+    INSERT INTO audit_preservation VALUES (1,'fictional-preserve');
+    INSERT INTO users(name,email,password_hash,role,status)
+      VALUES ('ENSAYO preservación','preserve@example.test','not-a-password','teacher','inactive');
+    INSERT INTO modules(id,name) VALUES (987650,'ENSAYO preservación');
+    INSERT INTO forum_threads(id,module_id,title) VALUES (987650,987650,'ENSAYO histórico');
+    INSERT INTO forum_posts(thread_id,content) VALUES (987650,'ENSAYO mensaje histórico');
+    INSERT INTO resources(id,title,type,file_url)
+      VALUES (987650,'ENSAYO recurso','Enlace','https://example.test/preserved');
+    INSERT INTO wiki_pages(id,title,content,created_by,updated_by)
+      SELECT 987650,'ENSAYO documento','ENSAYO bytes en BD',id,id FROM users WHERE email='preserve@example.test';
+    INSERT INTO chat_groups(id,name) VALUES (987650,'ENSAYO chat histórico');
+    INSERT INTO messages(group_id,sender_id,content)
+      SELECT 987650,id,'ENSAYO chat conservado' FROM users WHERE email='preserve@example.test';
+SQL
+  preservation_query="SELECT json_build_array(
+    (SELECT row_to_json(u) FROM users u WHERE email='preserve@example.test'),
+    (SELECT row_to_json(a) FROM audit_preservation a WHERE id=1),
+    (SELECT row_to_json(m) FROM modules m WHERE id=987650),
+    (SELECT row_to_json(t) FROM forum_threads t WHERE id=987650),
+    (SELECT json_agg(p ORDER BY id) FROM forum_posts p WHERE thread_id=987650),
+    (SELECT row_to_json(r) FROM resources r WHERE id=987650),
+    (SELECT row_to_json(w) FROM wiki_pages w WHERE id=987650),
+    (SELECT row_to_json(g) FROM chat_groups g WHERE id=987650),
+    (SELECT json_agg(c ORDER BY id) FROM messages c WHERE group_id=987650))"
+  psql --no-password --no-psqlrc -At "${DATABASE_URL}" -c "${preservation_query}" > "${TEST_ROOT}/before.json"
+  echo "AUDIT: fresh-schema immutable trigger count (expected 1):"
+  psql --no-password --no-psqlrc -At "${DATABASE_URL}" \
+    -c "SELECT count(*) FROM pg_trigger WHERE tgname='forum_agreement_page_immutable' AND NOT tgisinternal"
+  baseline_status=0
+  if [[ "${2:-}" != "--storage-only" ]]; then
+    pnpm --filter @workspace/api-server exec vitest run \
+    test/invitations.test.ts test/profile.test.ts test/teaching-profile-access.test.ts \
+    test/academic-assignment-family-scope.test.ts test/academic-years.test.ts \
+    test/department-head-modules.test.ts test/teacher-module-visibility.test.ts \
+    test/forums.test.ts test/forum-collaboration.test.ts test/forum-curriculum-review.test.ts \
+    test/forum-agreements.test.ts test/curriculum-resources.test.ts \
+    test/forum-digests.test.ts test/nextcloud.test.ts || baseline_status=$?
+  fi
+  migrate_database coordina_collaboration_audit
+  migrate_database coordina_collaboration_audit
+  psql --no-password --no-psqlrc -At "${DATABASE_URL}" -c "${preservation_query}" > "${TEST_ROOT}/after.json"
+  cmp "${TEST_ROOT}/before.json" "${TEST_ROOT}/after.json"
+  pg_dump --no-password --format=custom "${DATABASE_URL}" > "${TEST_ROOT}/audit.dump"
+  create_test_database coordina_collaboration_audit_restore
+  pg_restore --no-password --host="${SOCKET_DIR}" --port="${PORT}" --username=postgres \
+    --dbname=coordina_collaboration_audit_restore --exit-on-error "${TEST_ROOT}/audit.dump"
+  DATABASE_URL="postgresql://postgres@localhost:${PORT}/coordina_collaboration_audit_restore?host=${SOCKET_DIR}" \
+    bash "${SCRIPT_DIR}/db.sh" verify
+  psql --no-password --no-psqlrc -At \
+    "postgresql://postgres@localhost:${PORT}/coordina_collaboration_audit_restore?host=${SOCKET_DIR}" \
+    -c "${preservation_query}" > "${TEST_ROOT}/restored.json"
+  cmp "${TEST_ROOT}/before.json" "${TEST_ROOT}/restored.json"
+  echo "AUDIT: repeated migration, historical rows, session preservation and SQL restore passed"
+  echo "AUDIT: API baseline exit status: ${baseline_status} (storage-only skips API)"
+  exit "${baseline_status}"
+fi
 
 # A fast, independently runnable security regression suite. Both the URL and
 # server identity are checked by the test before it creates any fixtures.

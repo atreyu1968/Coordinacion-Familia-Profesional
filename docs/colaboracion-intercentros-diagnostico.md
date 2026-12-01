@@ -1,5 +1,9 @@
 # Colaboración intercentros — diagnóstico y alcance inicial
 
+> Documento histórico. Para la auditoría integral del 1 de diciembre de 2026,
+> consultar [estado y matriz actuales](colaboracion-integral-auditoria.md).
+> Los recuentos de esta etapa no describen el estado actual ni producción.
+
 ## Etapa 0 · 30 de octubre de 2026
 
 Rama: `feature/colaboracion-intercentros`. Inspección del código y base de

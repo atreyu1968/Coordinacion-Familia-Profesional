@@ -13,11 +13,13 @@ For a focused run use `pnpm --filter @workspace/api-server exec vitest run test/
 
 **How to apply:** Pass file filters directly to `exec vitest run` whenever a narrow verification is intended.
 
-**Real DB, not mocks.** Routes import a module-level `db` (drizzle) that is not injectable, so tests run against the live `DATABASE_URL`. Seed helpers (`test/helpers.ts`) tag every row with a per-run `vitest-<ts>-<rand>` marker and a `cleanup()` deletes them all in `afterAll`. Always route new fixtures through these helpers so cleanup stays complete.
+**Real PostgreSQL, not the inherited database.** Routes import a module-level `db` (drizzle) that is not injectable. Execute fixture suites only through a verified temporary PostgreSQL cluster, with inherited provider credentials removed and real delivery blocked. Fixture tags and cleanup do not establish isolation.
+
+**Why:** global operations and cleanup by academic year can affect unrelated accounts even when every inserted row is tagged. **How to apply:** verify the actual server data directory, private socket and database identity before migrations or fixtures; never use a shared or production `DATABASE_URL` for these runs.
 
 **Why sequential.** `realtime.ts` holds a module-level Socket.io `io` singleton and all suites share one database, so the config forces single-worker, no file parallelism. Don't reintroduce parallelism without isolating these.
 
-**Global-action tests need isolation.** The shared development database contains active application accounts. Never run a successful test of an endpoint that invalidates every active user's session against it. Test authorization and per-user response codes there; run global success-path integration tests only against a separately verified isolated database.
+**Global-action tests need isolation.** The shared development database contains active application accounts. Never run a successful test of an endpoint that invalidates every active user's session against it. Run authorization, per-user response codes and global success-path integration tests against a separately verified isolated database, not against shared accounts.
 
 **Why:** a superadmin session-invalidation test changed every active user's token version before its overly narrow assertion failed; the development rows were restored. **How to apply:** do not exercise global mutation endpoints in the shared test database, even when fixtures are created and cleaned up.
 
@@ -27,7 +29,7 @@ For a focused run use `pnpm --filter @workspace/api-server exec vitest run test/
 
 **Logging.** Config sets `env.LOG_LEVEL=silent` to mute pino during runs.
 
-**The shared test DB can lag the committed schema.** Routes may reference tables that drizzle-kit never pushed (the academic-year feature shipped in code with `academic_years`/`teacher_year_confirmations` absent from the DB). Before testing a new-feature table, run `pnpm --filter @workspace/db push`. Symptom otherwise: `relation "X" does not exist`, often surfacing inside `cleanup()` for every suite (cleanup is shared). Tables not used by routes still need pushing for tests to exercise them.
+**A missing test table is not permission to synchronize a shared database.** Prepare the verified temporary cluster through the reviewed migration mechanism. **Why:** missing-table failures can originate in cleanup as well as routes, and blindly pushing the inherited database risks unrelated data. **How to apply:** inspect schema compatibility inside isolation; do not repair test setup by pushing a shared or production database.
 
 **Cleanup must cover any new fixture table.** `cleanup()` deletes academic years, teacher confirmations, teaching assignments, groups and training offer by tracked user/center ids and `schoolYears`. Route fixtures that fan out (e.g. open-confirmation inserts a row per active teacher) are cleaned by school year, so always use a unique per-run year for them.
 

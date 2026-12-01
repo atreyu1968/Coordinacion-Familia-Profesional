@@ -1,5 +1,9 @@
 # Validación de la primera etapa · 30 de octubre de 2026
 
+> Antecedentes históricos, no una ejecución actual. La
+> [auditoría integral y su acta](colaboracion-integral-validacion.md) registran
+> la nueva línea base, incluido un fallo detectado en instalación vacía.
+
 ## Alcance
 
 Solo colaboración de módulos de **Administración y Gestión**. Pruebas en

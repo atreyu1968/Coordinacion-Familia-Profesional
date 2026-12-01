@@ -271,3 +271,45 @@ mtime_ms = 1793408078614
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:23af8127-9343-4c36-b5e8-4810013bb784/d9a01dad-c6ff-4f45-ae82-22bd7f8ebc73/226fce46-e3f8-4752-a3bb-f3b291d5aa40"
 storage_version_token = "1793408083485192"
 content_type = "text/html"
+
+[[outputs]]
+id = "MTecUeryMNM7d4RFgOspQ"
+uri = "file://docs/colaboracion-integral-auditoria.md"
+type = "text"
+title = "Auditoría y matriz de requisitos"
+description = "Inventario del repositorio y 99 requisitos agrupados con evidencias, cobertura y brechas."
+logical_id = "cb0c96d0-b8a5-4fce-8d18-edb0b2a4e2d1"
+content_hash = "sha256:263a76456523d27a3506cc3c6ee78dcbda07ec035acbef2b28809c4274b43ad5"
+size = 31386
+mtime_ms = 1796147253025
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:23af8127-9343-4c36-b5e8-4810013bb784/cb0c96d0-b8a5-4fce-8d18-edb0b2a4e2d1/ce8714ff-5c57-49fb-8802-93f35098b357"
+storage_version_token = "1796147284169182"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "kpuJqU_O5BZgihE_ckej7"
+uri = "file://docs/colaboracion-integral-registro.md"
+type = "text"
+title = "Permisos, riesgos y secuencia A–D"
+description = "Matriz territorial, decisiones pendientes y criterios verificables de entrada y salida por fase."
+logical_id = "2d507b27-4396-473a-bc54-334d257ad622"
+content_hash = "sha256:078418711d64f292fc363e030788290125c698638d21bd4d49ec360a2d854b14"
+size = 17441
+mtime_ms = 1796147250005
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:23af8127-9343-4c36-b5e8-4810013bb784/2d507b27-4396-473a-bc54-334d257ad622/e4f28264-1b04-4527-8db7-5e8b769bf44e"
+storage_version_token = "1796147284720000"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "OEiBho5hjTSkLM6C_jRbc"
+uri = "file://docs/colaboracion-integral-validacion.md"
+type = "text"
+title = "Resultados y reproducción segura"
+description = "145 pruebas API, 46 pruebas web y ensayo aislado de migración/restauración; fallos y límites identificados."
+logical_id = "4e249dcb-c5d2-48fc-8977-1053ad88234e"
+content_hash = "sha256:0f6a6d0519e0ecf6917a99cc63b4371747553da70420c53d3e201b693c62a41f"
+size = 13884
+mtime_ms = 1796147247861
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:23af8127-9343-4c36-b5e8-4810013bb784/4e249dcb-c5d2-48fc-8977-1053ad88234e/b6d4267a-5b83-44a9-809d-892e0431c8f8"
+storage_version_token = "1796147285250944"
+content_type = "text/markdown"
