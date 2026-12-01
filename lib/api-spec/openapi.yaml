@@ -50,6 +50,45 @@ tags:
     description: Private coordinator task follow-up from minutes, messages and email
 
 paths:
+  /modules/{moduleId}/work-plan:
+    get:
+      operationId: getModuleWorkPlan
+      tags: [academics]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: moduleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Plan del curso activo y capacidades actuales
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModuleWorkWorkspace" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: operateModuleWorkPlan
+      tags: [academics]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: moduleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ModuleWorkOperation" }
+      responses:
+        "200":
+          description: Operación guardada con historial y control de revisión
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModuleWorkWorkspace" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
   /onboarding:
     get:
       operationId: getOnboarding
@@ -6811,6 +6850,113 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    ModuleWorkTaskFields:
+      type: object
+      required: [title, description, objective, priority, status, deliverable, sectionKeys, links]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 240 }
+        description: { type: string, maxLength: 12000 }
+        objective: { type: string, maxLength: 4000 }
+        priority: { type: string, enum: [low, normal, high] }
+        status: { type: string, enum: [pending, preparation, development, review, consultation, finished, postponed, archived] }
+        startDate: { type: ["string", "null"], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        dueDate: { type: ["string", "null"], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        deliverable: { type: string, maxLength: 12000 }
+        sectionKeys: { type: array, maxItems: 16, items: { type: string, maxLength: 80 } }
+        links:
+          type: array
+          maxItems: 60
+          items: { $ref: "#/components/schemas/ModuleWorkLink" }
+    ModuleWorkLink:
+      type: object
+      required: [kind, id]
+      properties:
+        kind: { type: string, enum: [resource, debate, document, reference] }
+        id: { type: integer, minimum: 1 }
+    ModuleWorkTask:
+      allOf:
+        - { $ref: "#/components/schemas/ModuleWorkTaskFields" }
+        - type: object
+          required: [id, stableKey, participants]
+          properties:
+            id: { type: integer }
+            stableKey: { type: ["string", "null"] }
+            participants:
+              type: array
+              items: { $ref: "#/components/schemas/ModuleWorkParticipant" }
+    ModuleWorkParticipant:
+      type: object
+      required: [userId, name, role]
+      properties:
+        userId: { type: integer }
+        name: { type: string }
+        role: { type: string, enum: [volunteer, responsible] }
+    ModuleWorkDelegation:
+      type: object
+      required: [id, userId, name, kind, reason, startsAt, endsAt, accepted, revoked]
+      properties:
+        id: { type: integer }
+        userId: { type: integer }
+        name: { type: string }
+        kind: { type: string, enum: [delegation, substitution] }
+        reason: { type: string }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        accepted: { type: boolean }
+        revoked: { type: boolean }
+    ModuleWorkHistory:
+      type: object
+      required: [id, actorName, action, createdAt, detail]
+      properties:
+        id: { type: integer }
+        actorName: { type: string }
+        action: { type: string }
+        createdAt: { type: string }
+        detail: { type: string }
+    ModuleWorkWorkspace:
+      type: object
+      required: [moduleId, moduleName, academicYear, revision, phase, title, objective, canOrganize, canConfirm, curriculumChanged, diagnostics, tasks, delegations, history, sources]
+      properties:
+        moduleId: { type: integer }
+        moduleName: { type: string }
+        academicYear: { type: string }
+        revision: { type: integer }
+        phase: { type: string, enum: [absent, proposal, confirmed] }
+        title: { type: string }
+        objective: { type: string }
+        canOrganize: { type: boolean }
+        canConfirm: { type: boolean }
+        curriculumChanged: { type: boolean }
+        diagnostics: { type: array, items: { type: string } }
+        tasks: { type: array, items: { $ref: "#/components/schemas/ModuleWorkTask" } }
+        delegations: { type: array, items: { $ref: "#/components/schemas/ModuleWorkDelegation" } }
+        history: { type: array, items: { $ref: "#/components/schemas/ModuleWorkHistory" } }
+        sources: { type: array, items: { $ref: "#/components/schemas/ModuleWorkSource" } }
+    ModuleWorkSource:
+      type: object
+      required: [kind, id, title, href]
+      properties:
+        kind: { type: string, enum: [resource, debate, document, reference] }
+        id: { type: integer }
+        title: { type: string }
+        href: { type: string }
+    ModuleWorkOperation:
+      type: object
+      required: [action, revision, academicYear]
+      properties:
+        academicYear: { type: string, minLength: 1, maxLength: 40 }
+        action: { type: string, enum: [generate, edit_plan, review_curriculum, confirm, create_task, edit_task, volunteer, accept_responsibility, leave_task, delegate, accept_delegation, revoke_delegation] }
+        revision: { type: integer, minimum: 0 }
+        taskId: { type: integer, minimum: 1 }
+        delegationId: { type: integer, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 240 }
+        objective: { type: string, maxLength: 4000 }
+        task: { $ref: "#/components/schemas/ModuleWorkTaskFields" }
+        userId: { type: integer, minimum: 1 }
+        kind: { type: string, enum: [delegation, substitution] }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
     OnboardingReferenceInput:
       type: object
       required: [schoolYear, referenceDate]
@@ -6942,6 +7088,9 @@ components:
         mobileHref: { type: string }
         occurredAt: { type: string, format: date-time }
         moduleId: { type: ["integer", "null"] }
+        dueDate: { type: ["string", "null"] }
+        workStatus: { type: string }
+        planPhase: { type: string }
     CollaborativeWorkSource:
       type: object
       required: [key, label, status, hasMore, items, href]

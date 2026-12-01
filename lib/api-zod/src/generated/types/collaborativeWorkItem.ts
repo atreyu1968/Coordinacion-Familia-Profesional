@@ -16,4 +16,8 @@ export interface CollaborativeWorkItem {
   occurredAt: Date;
   /** @nullable */
   moduleId: number | null;
+  /** @nullable */
+  dueDate?: string | null;
+  workStatus?: string;
+  planPhase?: string;
 }

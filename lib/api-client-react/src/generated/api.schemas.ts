@@ -5,6 +5,230 @@
  * Coordina ADG API specification
  * OpenAPI spec version: 0.1.0
  */
+export type ModuleWorkTaskFieldsPriority = typeof ModuleWorkTaskFieldsPriority[keyof typeof ModuleWorkTaskFieldsPriority];
+
+
+export const ModuleWorkTaskFieldsPriority = {
+  low: 'low',
+  normal: 'normal',
+  high: 'high',
+} as const;
+
+export type ModuleWorkTaskFieldsStatus = typeof ModuleWorkTaskFieldsStatus[keyof typeof ModuleWorkTaskFieldsStatus];
+
+
+export const ModuleWorkTaskFieldsStatus = {
+  pending: 'pending',
+  preparation: 'preparation',
+  development: 'development',
+  review: 'review',
+  consultation: 'consultation',
+  finished: 'finished',
+  postponed: 'postponed',
+  archived: 'archived',
+} as const;
+
+export type ModuleWorkLinkKind = typeof ModuleWorkLinkKind[keyof typeof ModuleWorkLinkKind];
+
+
+export const ModuleWorkLinkKind = {
+  resource: 'resource',
+  debate: 'debate',
+  document: 'document',
+  reference: 'reference',
+} as const;
+
+export interface ModuleWorkLink {
+  kind: ModuleWorkLinkKind;
+  /** @minimum 1 */
+  id: number;
+}
+
+export interface ModuleWorkTaskFields {
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  title: string;
+  /** @maxLength 12000 */
+  description: string;
+  /** @maxLength 4000 */
+  objective: string;
+  priority: ModuleWorkTaskFieldsPriority;
+  status: ModuleWorkTaskFieldsStatus;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  startDate?: string | null;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  dueDate?: string | null;
+  /** @maxLength 12000 */
+  deliverable: string;
+  /**
+     * @maxItems 16
+     * @items.maxLength 80
+     */
+  sectionKeys: string[];
+  /** @maxItems 60 */
+  links: ModuleWorkLink[];
+}
+
+export type ModuleWorkParticipantRole = typeof ModuleWorkParticipantRole[keyof typeof ModuleWorkParticipantRole];
+
+
+export const ModuleWorkParticipantRole = {
+  volunteer: 'volunteer',
+  responsible: 'responsible',
+} as const;
+
+export interface ModuleWorkParticipant {
+  userId: number;
+  name: string;
+  role: ModuleWorkParticipantRole;
+}
+
+export type ModuleWorkTask = ModuleWorkTaskFields & ({
+  id: number;
+  /** @nullable */
+  stableKey: string | null;
+  participants: ModuleWorkParticipant[];
+});
+
+export type ModuleWorkDelegationKind = typeof ModuleWorkDelegationKind[keyof typeof ModuleWorkDelegationKind];
+
+
+export const ModuleWorkDelegationKind = {
+  delegation: 'delegation',
+  substitution: 'substitution',
+} as const;
+
+export interface ModuleWorkDelegation {
+  id: number;
+  userId: number;
+  name: string;
+  kind: ModuleWorkDelegationKind;
+  reason: string;
+  startsAt: string;
+  endsAt: string;
+  accepted: boolean;
+  revoked: boolean;
+}
+
+export interface ModuleWorkHistory {
+  id: number;
+  actorName: string;
+  action: string;
+  createdAt: string;
+  detail: string;
+}
+
+export type ModuleWorkWorkspacePhase = typeof ModuleWorkWorkspacePhase[keyof typeof ModuleWorkWorkspacePhase];
+
+
+export const ModuleWorkWorkspacePhase = {
+  absent: 'absent',
+  proposal: 'proposal',
+  confirmed: 'confirmed',
+} as const;
+
+export type ModuleWorkSourceKind = typeof ModuleWorkSourceKind[keyof typeof ModuleWorkSourceKind];
+
+
+export const ModuleWorkSourceKind = {
+  resource: 'resource',
+  debate: 'debate',
+  document: 'document',
+  reference: 'reference',
+} as const;
+
+export interface ModuleWorkSource {
+  kind: ModuleWorkSourceKind;
+  id: number;
+  title: string;
+  href: string;
+}
+
+export interface ModuleWorkWorkspace {
+  moduleId: number;
+  moduleName: string;
+  academicYear: string;
+  revision: number;
+  phase: ModuleWorkWorkspacePhase;
+  title: string;
+  objective: string;
+  canOrganize: boolean;
+  canConfirm: boolean;
+  curriculumChanged: boolean;
+  diagnostics: string[];
+  tasks: ModuleWorkTask[];
+  delegations: ModuleWorkDelegation[];
+  history: ModuleWorkHistory[];
+  sources: ModuleWorkSource[];
+}
+
+export type ModuleWorkOperationAction = typeof ModuleWorkOperationAction[keyof typeof ModuleWorkOperationAction];
+
+
+export const ModuleWorkOperationAction = {
+  generate: 'generate',
+  edit_plan: 'edit_plan',
+  review_curriculum: 'review_curriculum',
+  confirm: 'confirm',
+  create_task: 'create_task',
+  edit_task: 'edit_task',
+  volunteer: 'volunteer',
+  accept_responsibility: 'accept_responsibility',
+  leave_task: 'leave_task',
+  delegate: 'delegate',
+  accept_delegation: 'accept_delegation',
+  revoke_delegation: 'revoke_delegation',
+} as const;
+
+export type ModuleWorkOperationKind = typeof ModuleWorkOperationKind[keyof typeof ModuleWorkOperationKind];
+
+
+export const ModuleWorkOperationKind = {
+  delegation: 'delegation',
+  substitution: 'substitution',
+} as const;
+
+export interface ModuleWorkOperation {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  academicYear: string;
+  action: ModuleWorkOperationAction;
+  /** @minimum 0 */
+  revision: number;
+  /** @minimum 1 */
+  taskId?: number;
+  /** @minimum 1 */
+  delegationId?: number;
+  /**
+     * @minLength 1
+     * @maxLength 240
+     */
+  title?: string;
+  /** @maxLength 4000 */
+  objective?: string;
+  task?: ModuleWorkTaskFields;
+  /** @minimum 1 */
+  userId?: number;
+  kind?: ModuleWorkOperationKind;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  reason?: string;
+  startsAt?: string;
+  endsAt?: string;
+}
+
 export interface OnboardingReferenceInput {
   /**
      * @minLength 1
@@ -205,6 +429,10 @@ export interface CollaborativeWorkItem {
   occurredAt: string;
   /** @nullable */
   moduleId: number | null;
+  /** @nullable */
+  dueDate?: string | null;
+  workStatus?: string;
+  planPhase?: string;
 }
 
 export type CollaborativeWorkSourceStatus = typeof CollaborativeWorkSourceStatus[keyof typeof CollaborativeWorkSourceStatus];

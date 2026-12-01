@@ -260,6 +260,8 @@ import type {
   ModuleMember,
   ModuleSpaceAccess,
   ModuleWikiEditors,
+  ModuleWorkOperation,
+  ModuleWorkWorkspace,
   Municipality,
   MyTeachingProfile,
   MyTeachingProfileUpdateResult,
@@ -379,6 +381,184 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetModuleWorkPlanUrl = (moduleId: number,) => {
+
+
+
+
+  return `/api/modules/${moduleId}/work-plan`
+}
+
+export const getModuleWorkPlan = async (moduleId: number, options?: Parameters<typeof customFetch>[1]): Promise<ModuleWorkWorkspace> => {
+
+  return customFetch<ModuleWorkWorkspace>(getGetModuleWorkPlanUrl(moduleId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetModuleWorkPlanQueryKey = (moduleId: number,) => {
+    return [
+    `/api/modules/${moduleId}/work-plan`
+    ] as const;
+    }
+
+
+export const getGetModuleWorkPlanQueryOptions = <TData = Awaited<ReturnType<typeof getModuleWorkPlan>>, TError = ErrorType<ErrorResponse>>(moduleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleWorkPlan>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetModuleWorkPlanQueryKey(moduleId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getModuleWorkPlan>>> = ({ signal }) => getModuleWorkPlan(moduleId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: moduleId !== null && moduleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getModuleWorkPlan>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetModuleWorkPlanQueryResult = NonNullable<Awaited<ReturnType<typeof getModuleWorkPlan>>>
+export type GetModuleWorkPlanQueryError = ErrorType<ErrorResponse>
+
+
+export function useGetModuleWorkPlan<TData = Awaited<ReturnType<typeof getModuleWorkPlan>>, TError = ErrorType<ErrorResponse>>(
+ moduleId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleWorkPlan>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getModuleWorkPlan>>,
+          TError,
+          Awaited<ReturnType<typeof getModuleWorkPlan>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetModuleWorkPlan<TData = Awaited<ReturnType<typeof getModuleWorkPlan>>, TError = ErrorType<ErrorResponse>>(
+ moduleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleWorkPlan>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getModuleWorkPlan>>,
+          TError,
+          Awaited<ReturnType<typeof getModuleWorkPlan>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetModuleWorkPlan<TData = Awaited<ReturnType<typeof getModuleWorkPlan>>, TError = ErrorType<ErrorResponse>>(
+ moduleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleWorkPlan>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetModuleWorkPlan<TData = Awaited<ReturnType<typeof getModuleWorkPlan>>, TError = ErrorType<ErrorResponse>>(
+ moduleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getModuleWorkPlan>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetModuleWorkPlanQueryOptions(moduleId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getOperateModuleWorkPlanUrl = (moduleId: number,) => {
+
+
+
+
+  return `/api/modules/${moduleId}/work-plan`
+}
+
+export const operateModuleWorkPlan = async (moduleId: number,
+    moduleWorkOperation: ModuleWorkOperation, options?: Parameters<typeof customFetch>[1]): Promise<ModuleWorkWorkspace> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ModuleWorkWorkspace>(getOperateModuleWorkPlanUrl(moduleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(moduleWorkOperation)
+  }
+);}
+
+
+
+
+
+export const getOperateModuleWorkPlanMutationKey = () => ['operateModuleWorkPlan'] as const;
+
+export const getOperateModuleWorkPlanMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof operateModuleWorkPlan>>, TError,OperateModuleWorkPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof operateModuleWorkPlan>>, TError,OperateModuleWorkPlanMutationVariables, TContext> => {
+
+const mutationKey = getOperateModuleWorkPlanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof operateModuleWorkPlan>>, OperateModuleWorkPlanMutationVariables> = (props) => {
+          const {moduleId,data} = props ?? {};
+
+          return  operateModuleWorkPlan(moduleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OperateModuleWorkPlanMutationResult = NonNullable<Awaited<ReturnType<typeof operateModuleWorkPlan>>>
+    export type OperateModuleWorkPlanMutationBody = BodyType<ModuleWorkOperation>
+    export type OperateModuleWorkPlanMutationError = ErrorType<ErrorResponse>
+    export type OperateModuleWorkPlanMutationVariables = {moduleId: number;data: BodyType<ModuleWorkOperation>}
+
+    export const useOperateModuleWorkPlan = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof operateModuleWorkPlan>>, TError,OperateModuleWorkPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof operateModuleWorkPlan>>,
+        TError,
+        OperateModuleWorkPlanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOperateModuleWorkPlanMutationOptions(options), queryClient);
+    }
 
 export const getGetOnboardingUrl = (params: GetOnboardingParams,) => {
   const normalizedParams = new URLSearchParams();

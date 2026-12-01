@@ -15,6 +15,7 @@ import {
   ModuleMembersDialog,
 } from "@/components/module-members-dialog";
 import { ModuleOutcomes } from "@/components/module-outcomes";
+import { ModuleWorkPlan } from "@/components/module-work-plan/module-work-plan";
 import {
   ArrowLeft,
   BookOpen,
@@ -212,6 +213,8 @@ export default function ModuloDetallePage() {
           })}
         </div>
       </div>
+
+      <ModuleWorkPlan moduleId={module.id} />
 
       <Card>
         <CardHeader>

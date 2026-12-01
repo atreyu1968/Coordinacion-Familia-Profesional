@@ -4,6 +4,7 @@ import {
   forumAgreementsTable, forumAgreementPositionsTable, forumAgreementRevisionsTable,
   resourcesTable, resourceCurriculumTable, wikiPagesTable,
   meetingsTable, announcementsTable, chatGroupsTable, chatGroupMembersTable, type User,
+  moduleWorkPlansTable, moduleWorkTasksTable, moduleWorkParticipantsTable,
 } from "@workspace/db";
 import type { CollaborativeWorkItem } from "@workspace/api-zod";
 import { callerCanSeeMeeting } from "../routes/meetings";
@@ -11,6 +12,7 @@ import { workspace } from "../routes/forumAgreements";
 import { loadPage } from "../routes/nativeWiki";
 import { canReadResourceCenter, authorizedCurriculumResources } from "./resourceCurriculumAccess";
 import { getViewerContext, isInAudience, canManageAudience } from "./audience";
+import { workVisible, workCanOrganize } from "./moduleWorkAccess";
 
 type Item = CollaborativeWorkItem;
 type Reader = (user: User, moduleIds: number[], year: string | null) => Promise<Item[]>;
@@ -39,10 +41,10 @@ const forums: Reader = async (user, ids, year) => {
     id: forumThreadsTable.id, title: forumThreadsTable.title,
     moduleId: forumThreadsTable.moduleId, date: forumThreadsTable.lastPostAt,
     unread: sql<boolean>`exists (select 1 from ${forumPostsTable} p
-      where p.thread_id = ${forumThreadsTable.id} and p.deleted_at is null
+      where p.thread_id = ${sql.raw('"forum_threads"."id"')} and p.deleted_at is null
       and p.author_id is distinct from ${user.id}
       and p.created_at > coalesce((select r.last_read_at from ${forumThreadReadsTable} r
-        where r.user_id = ${user.id} and r.thread_id = ${forumThreadsTable.id}), '1970-01-01'::timestamptz))`,
+        where r.user_id = ${user.id} and r.thread_id = ${sql.raw('"forum_threads"."id"')}), '1970-01-01'::timestamptz))`,
   }).from(forumThreadsTable).where(and(inArray(forumThreadsTable.moduleId, ids),
     isNull(forumThreadsTable.deletedAt), duringYear(forumThreadsTable.lastPostAt, year)))
     .orderBy(desc(forumThreadsTable.lastPostAt), desc(forumThreadsTable.id)).limit(SCAN_LIMIT + 1));
@@ -157,7 +159,54 @@ const references: Reader = async (user, ids, year) => {
   return result;
 };
 
+const workLabels: Record<string, string> = {
+  pending: "Pendiente", preparation: "En preparación", development: "En desarrollo",
+  review: "Pendiente de revisión", consultation: "En consulta", finished: "Finalizada",
+  postponed: "Aplazada", archived: "Archivada",
+};
+const workPlans: Reader = async (user, ids, year) => {
+  const rows = checked(await db.select().from(moduleWorkPlansTable).where(and(
+    inArray(moduleWorkPlansTable.moduleId, idsOrNone(ids)), eq(moduleWorkPlansTable.schoolYear, year ?? ""))).limit(SCAN_LIMIT + 1));
+  const result: Item[] = [];
+  for (const p of rows) {
+    if (!await workVisible(user, p.moduleId)) continue;
+    const taskRows = await db.select({ status: moduleWorkTasksTable.status }).from(moduleWorkTasksTable)
+      .where(eq(moduleWorkTasksTable.planId, p.id));
+    result.push({ id: `plan:${p.id}`, title: `${p.title} · ${p.phase === "confirmed" ? "Confirmado" : "Propuesta"} · ${taskRows.filter(t => t.status === "finished").length}/${taskRows.length} finalizadas`,
+      moduleId: p.moduleId, state: p.phase === "proposal" && await workCanOrganize(user, p.moduleId) ? "pending" : "recent",
+      occurredAt: p.updatedAt, planPhase: p.phase === "confirmed" ? "Confirmado" : "Propuesta",
+      href: `/academica/modulo/${p.moduleId}#plan-trabajo`, mobileHref: `/plan-modulo?moduleId=${p.moduleId}` });
+  }
+  return result;
+};
+const workTasks: Reader = async (user, ids, year) => {
+  const rows = checked(await db.select({ task: moduleWorkTasksTable, plan: moduleWorkPlansTable })
+    .from(moduleWorkTasksTable).innerJoin(moduleWorkPlansTable, eq(moduleWorkPlansTable.id, moduleWorkTasksTable.planId))
+    .where(and(inArray(moduleWorkPlansTable.moduleId, idsOrNone(ids)), eq(moduleWorkPlansTable.schoolYear, year ?? "")))
+    .limit(SCAN_LIMIT + 1));
+  const result: Item[] = [];
+  const rights = new Map<number, { visible: boolean; organize: boolean }>();
+  for (const { task: t, plan: p } of rows) {
+    if (!rights.has(p.moduleId)) rights.set(p.moduleId, {
+      visible: await workVisible(user, p.moduleId), organize: await workCanOrganize(user, p.moduleId),
+    });
+    const right = rights.get(p.moduleId)!;
+    if (!right.visible) continue;
+    const [own] = await db.select().from(moduleWorkParticipantsTable).where(and(
+      eq(moduleWorkParticipantsTable.taskId, t.id), eq(moduleWorkParticipantsTable.userId, user.id),
+      isNull(moduleWorkParticipantsTable.leftAt)));
+    if (!own && !right.organize) continue;
+    const pending = !["finished", "archived"].includes(t.status);
+    result.push({ id: `task:${t.id}`, title: t.title, state: pending ? "pending" : "recent",
+      moduleId: p.moduleId, occurredAt: p.updatedAt, dueDate: t.dueDate,
+      workStatus: workLabels[t.status], planPhase: p.phase === "confirmed" ? "Confirmado" : "Propuesta",
+      href: `/academica/modulo/${p.moduleId}#plan-trabajo`, mobileHref: `/plan-modulo?moduleId=${p.moduleId}` });
+  }
+  return result;
+};
 export const workSourceReaders: { key: string; label: string; href: string; read: Reader }[] = [
+  { key: "work-plans", label: "Planes de tus módulos", href: "/academica", read: workPlans },
+  { key: "work-tasks", label: "Tareas asumidas y seguimiento modular", href: "/academica", read: workTasks },
   { key: "consultations", label: "Consultas pendientes de tu respuesta", href: "/foros", read: consultations },
   { key: "forums", label: "Debates del curso", href: "/foros", read: forums },
   { key: "groups", label: "Tus grupos", href: "/chat", read: groups },

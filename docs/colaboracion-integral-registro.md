@@ -1,3 +1,11 @@
+## Planes y dinamización modular — 2026-12-01
+
+Implementada y comprobada la fase de planes compartidos, separada de tareas
+privadas e hilos curriculares. El detalle funcional, la matriz de capacidades,
+las migraciones, los resultados y las limitaciones están en
+[Planes compartidos por módulo y curso](planes-trabajo-modular.md).
+No se ha desplegado ni fusionado con producción ni iniciado la fase siguiente.
+
 # Registro de desarrollo y puertas de fase
 
 1 de diciembre de 2026. Complementa la [auditoría](colaboracion-integral-auditoria.md)

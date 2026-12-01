@@ -24,6 +24,8 @@
 - [Sin certificación docente](scorm-certificate-policy.md) — el LMS no ofrece ni emite certificados; se mantienen los certificados de asistencia a eventos.
 - [Contract-driven workflow](contract-driven-workflow.md) — the OpenAPI-first edit/codegen/db-push loop for the monorepo.
 - [Comparaciones JSONB](jsonb-comparisons.md) — comparar valores, no el orden de las claves; evitar conflictos falsos tras guardar y recuperar de PostgreSQL.
+- [Correlated Drizzle projections](drizzle-correlated-projections.md) — preserve outer SQL qualifiers; test with different parent/child sequence IDs.
+- [Transaction locks and pool saturation](transaction-lock-pool.md) — indirect ACL/settings/source reads must use the lock holder's transaction connection.
 - [API contract changes need codegen](api-contract-codegen.md) — change a response/request shape via openapi → orval → zod + react client.
 - [orval-generated api client](api-client-orval.md) — how @workspace/api-client-react exposes hooks/functions; naming gotcha + mutation variable shapes.
 - [react-query orval queryKey requirement](react-query-orval-querykey.md) — custom query options to generated useGetX hooks require queryKey.

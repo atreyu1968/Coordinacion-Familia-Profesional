@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -178,6 +179,15 @@ export default function ModulosScreen() {
                     </Text>
                   </Pressable>
                 )}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Plan de trabajo de ${item.name}`}
+                  onPress={() => router.push({ pathname: "/plan-modulo", params: { moduleId: String(item.id) } })}
+                  style={({ pressed }) => [styles.btn, { borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: colors.radius, opacity: pressed ? 0.6 : 1 }]}
+                >
+                  <Feather name="clipboard" size={16} color={colors.primary} />
+                  <Text style={[styles.btnText, { color: colors.primary }]}>Plan de trabajo</Text>
+                </Pressable>
               </Card>
             );
           }}

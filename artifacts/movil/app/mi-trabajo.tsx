@@ -213,6 +213,9 @@ function SourceCard({ s, modules, filtered, open }: { s: CollaborativeWorkSource
             <View style={{ flex: 1 }}>
               <Text numberOfLines={2} style={{ color: c.foreground, fontSize: 14, fontFamily: it.state === "read" ? "Inter_400Regular" : "Inter_600SemiBold" }}>{it.title}</Text>
               <Text style={{ color: c.mutedForeground, fontSize: 12 }}>{fmt(it.occurredAt)}{mod ? ` · ${mod}` : ""}</Text>
+              {(it.workStatus || it.planPhase || it.dueDate) && <Text style={{ color: c.mutedForeground, fontSize: 12 }}>
+                {[it.workStatus, it.planPhase, it.dueDate ? `Vence: ${it.dueDate}` : null].filter(Boolean).join(" · ")}
+              </Text>}
             </View>
           </Pressable>
         );

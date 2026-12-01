@@ -8,6 +8,244 @@
 import * as zod from 'zod';
 
 
+
+
+
+export const GetModuleWorkPlanParams = zod.object({
+  "moduleId": zod.coerce.number().int().min(1)
+})
+
+export const getModuleWorkPlanResponseTasksItemOneTitleMax = 240;
+
+export const getModuleWorkPlanResponseTasksItemOneDescriptionMax = 12000;
+
+export const getModuleWorkPlanResponseTasksItemOneObjectiveMax = 4000;
+
+export const getModuleWorkPlanResponseTasksItemOneStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getModuleWorkPlanResponseTasksItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getModuleWorkPlanResponseTasksItemOneDeliverableMax = 12000;
+
+export const getModuleWorkPlanResponseTasksItemOneSectionKeysItemMax = 80;
+
+export const getModuleWorkPlanResponseTasksItemOneSectionKeysMax = 16;
+
+
+export const getModuleWorkPlanResponseTasksItemOneLinksMax = 60;
+
+
+
+export const GetModuleWorkPlanResponse = zod.object({
+  "moduleId": zod.number().int(),
+  "moduleName": zod.string(),
+  "academicYear": zod.string(),
+  "revision": zod.number().int(),
+  "phase": zod.enum(['absent', 'proposal', 'confirmed']),
+  "title": zod.string(),
+  "objective": zod.string(),
+  "canOrganize": zod.boolean(),
+  "canConfirm": zod.boolean(),
+  "curriculumChanged": zod.boolean(),
+  "diagnostics": zod.array(zod.string()),
+  "tasks": zod.array(zod.object({
+  "title": zod.string().min(1).max(getModuleWorkPlanResponseTasksItemOneTitleMax),
+  "description": zod.string().max(getModuleWorkPlanResponseTasksItemOneDescriptionMax),
+  "objective": zod.string().max(getModuleWorkPlanResponseTasksItemOneObjectiveMax),
+  "priority": zod.enum(['low', 'normal', 'high']),
+  "status": zod.enum(['pending', 'preparation', 'development', 'review', 'consultation', 'finished', 'postponed', 'archived']),
+  "startDate": zod.string().regex(getModuleWorkPlanResponseTasksItemOneStartDateRegExp).nullish(),
+  "dueDate": zod.string().regex(getModuleWorkPlanResponseTasksItemOneDueDateRegExp).nullish(),
+  "deliverable": zod.string().max(getModuleWorkPlanResponseTasksItemOneDeliverableMax),
+  "sectionKeys": zod.array(zod.string().max(getModuleWorkPlanResponseTasksItemOneSectionKeysItemMax)).max(getModuleWorkPlanResponseTasksItemOneSectionKeysMax),
+  "links": zod.array(zod.object({
+  "kind": zod.enum(['resource', 'debate', 'document', 'reference']),
+  "id": zod.number().int().min(1)
+})).max(getModuleWorkPlanResponseTasksItemOneLinksMax)
+}).and(zod.object({
+  "id": zod.number().int(),
+  "stableKey": zod.string().nullable(),
+  "participants": zod.array(zod.object({
+  "userId": zod.number().int(),
+  "name": zod.string(),
+  "role": zod.enum(['volunteer', 'responsible'])
+}))
+}))),
+  "delegations": zod.array(zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "name": zod.string(),
+  "kind": zod.enum(['delegation', 'substitution']),
+  "reason": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "accepted": zod.boolean(),
+  "revoked": zod.boolean()
+})),
+  "history": zod.array(zod.object({
+  "id": zod.number().int(),
+  "actorName": zod.string(),
+  "action": zod.string(),
+  "createdAt": zod.string(),
+  "detail": zod.string()
+})),
+  "sources": zod.array(zod.object({
+  "kind": zod.enum(['resource', 'debate', 'document', 'reference']),
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "href": zod.string()
+}))
+})
+
+
+
+
+
+export const OperateModuleWorkPlanParams = zod.object({
+  "moduleId": zod.coerce.number().int().min(1)
+})
+
+export const operateModuleWorkPlanBodyAcademicYearMax = 40;
+
+export const operateModuleWorkPlanBodyRevisionMin = 0;
+
+
+
+export const operateModuleWorkPlanBodyTitleMax = 240;
+
+export const operateModuleWorkPlanBodyObjectiveMax = 4000;
+
+export const operateModuleWorkPlanBodyTaskTitleMax = 240;
+
+export const operateModuleWorkPlanBodyTaskDescriptionMax = 12000;
+
+export const operateModuleWorkPlanBodyTaskObjectiveMax = 4000;
+
+export const operateModuleWorkPlanBodyTaskStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const operateModuleWorkPlanBodyTaskDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const operateModuleWorkPlanBodyTaskDeliverableMax = 12000;
+
+export const operateModuleWorkPlanBodyTaskSectionKeysItemMax = 80;
+
+export const operateModuleWorkPlanBodyTaskSectionKeysMax = 16;
+
+
+export const operateModuleWorkPlanBodyTaskLinksMax = 60;
+
+
+export const operateModuleWorkPlanBodyReasonMax = 2000;
+
+
+
+export const OperateModuleWorkPlanBody = zod.object({
+  "academicYear": zod.string().min(1).max(operateModuleWorkPlanBodyAcademicYearMax),
+  "action": zod.enum(['generate', 'edit_plan', 'review_curriculum', 'confirm', 'create_task', 'edit_task', 'volunteer', 'accept_responsibility', 'leave_task', 'delegate', 'accept_delegation', 'revoke_delegation']),
+  "revision": zod.number().int().min(operateModuleWorkPlanBodyRevisionMin),
+  "taskId": zod.number().int().min(1).optional(),
+  "delegationId": zod.number().int().min(1).optional(),
+  "title": zod.string().min(1).max(operateModuleWorkPlanBodyTitleMax).optional(),
+  "objective": zod.string().max(operateModuleWorkPlanBodyObjectiveMax).optional(),
+  "task": zod.object({
+  "title": zod.string().min(1).max(operateModuleWorkPlanBodyTaskTitleMax),
+  "description": zod.string().max(operateModuleWorkPlanBodyTaskDescriptionMax),
+  "objective": zod.string().max(operateModuleWorkPlanBodyTaskObjectiveMax),
+  "priority": zod.enum(['low', 'normal', 'high']),
+  "status": zod.enum(['pending', 'preparation', 'development', 'review', 'consultation', 'finished', 'postponed', 'archived']),
+  "startDate": zod.string().regex(operateModuleWorkPlanBodyTaskStartDateRegExp).nullish(),
+  "dueDate": zod.string().regex(operateModuleWorkPlanBodyTaskDueDateRegExp).nullish(),
+  "deliverable": zod.string().max(operateModuleWorkPlanBodyTaskDeliverableMax),
+  "sectionKeys": zod.array(zod.string().max(operateModuleWorkPlanBodyTaskSectionKeysItemMax)).max(operateModuleWorkPlanBodyTaskSectionKeysMax),
+  "links": zod.array(zod.object({
+  "kind": zod.enum(['resource', 'debate', 'document', 'reference']),
+  "id": zod.number().int().min(1)
+})).max(operateModuleWorkPlanBodyTaskLinksMax)
+}).optional(),
+  "userId": zod.number().int().min(1).optional(),
+  "kind": zod.enum(['delegation', 'substitution']).optional(),
+  "reason": zod.string().min(1).max(operateModuleWorkPlanBodyReasonMax).optional(),
+  "startsAt": zod.coerce.date().optional(),
+  "endsAt": zod.coerce.date().optional()
+})
+
+export const operateModuleWorkPlanResponseTasksItemOneTitleMax = 240;
+
+export const operateModuleWorkPlanResponseTasksItemOneDescriptionMax = 12000;
+
+export const operateModuleWorkPlanResponseTasksItemOneObjectiveMax = 4000;
+
+export const operateModuleWorkPlanResponseTasksItemOneStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const operateModuleWorkPlanResponseTasksItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const operateModuleWorkPlanResponseTasksItemOneDeliverableMax = 12000;
+
+export const operateModuleWorkPlanResponseTasksItemOneSectionKeysItemMax = 80;
+
+export const operateModuleWorkPlanResponseTasksItemOneSectionKeysMax = 16;
+
+
+export const operateModuleWorkPlanResponseTasksItemOneLinksMax = 60;
+
+
+
+export const OperateModuleWorkPlanResponse = zod.object({
+  "moduleId": zod.number().int(),
+  "moduleName": zod.string(),
+  "academicYear": zod.string(),
+  "revision": zod.number().int(),
+  "phase": zod.enum(['absent', 'proposal', 'confirmed']),
+  "title": zod.string(),
+  "objective": zod.string(),
+  "canOrganize": zod.boolean(),
+  "canConfirm": zod.boolean(),
+  "curriculumChanged": zod.boolean(),
+  "diagnostics": zod.array(zod.string()),
+  "tasks": zod.array(zod.object({
+  "title": zod.string().min(1).max(operateModuleWorkPlanResponseTasksItemOneTitleMax),
+  "description": zod.string().max(operateModuleWorkPlanResponseTasksItemOneDescriptionMax),
+  "objective": zod.string().max(operateModuleWorkPlanResponseTasksItemOneObjectiveMax),
+  "priority": zod.enum(['low', 'normal', 'high']),
+  "status": zod.enum(['pending', 'preparation', 'development', 'review', 'consultation', 'finished', 'postponed', 'archived']),
+  "startDate": zod.string().regex(operateModuleWorkPlanResponseTasksItemOneStartDateRegExp).nullish(),
+  "dueDate": zod.string().regex(operateModuleWorkPlanResponseTasksItemOneDueDateRegExp).nullish(),
+  "deliverable": zod.string().max(operateModuleWorkPlanResponseTasksItemOneDeliverableMax),
+  "sectionKeys": zod.array(zod.string().max(operateModuleWorkPlanResponseTasksItemOneSectionKeysItemMax)).max(operateModuleWorkPlanResponseTasksItemOneSectionKeysMax),
+  "links": zod.array(zod.object({
+  "kind": zod.enum(['resource', 'debate', 'document', 'reference']),
+  "id": zod.number().int().min(1)
+})).max(operateModuleWorkPlanResponseTasksItemOneLinksMax)
+}).and(zod.object({
+  "id": zod.number().int(),
+  "stableKey": zod.string().nullable(),
+  "participants": zod.array(zod.object({
+  "userId": zod.number().int(),
+  "name": zod.string(),
+  "role": zod.enum(['volunteer', 'responsible'])
+}))
+}))),
+  "delegations": zod.array(zod.object({
+  "id": zod.number().int(),
+  "userId": zod.number().int(),
+  "name": zod.string(),
+  "kind": zod.enum(['delegation', 'substitution']),
+  "reason": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "accepted": zod.boolean(),
+  "revoked": zod.boolean()
+})),
+  "history": zod.array(zod.object({
+  "id": zod.number().int(),
+  "actorName": zod.string(),
+  "action": zod.string(),
+  "createdAt": zod.string(),
+  "detail": zod.string()
+})),
+  "sources": zod.array(zod.object({
+  "kind": zod.enum(['resource', 'debate', 'document', 'reference']),
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "href": zod.string()
+}))
+})
+
+
 export const getOnboardingQuerySchoolYearMax = 40;
 
 
@@ -242,7 +480,10 @@ export const GetMyCollaborativeWorkResponse = zod.object({
   "href": zod.string(),
   "mobileHref": zod.string().optional(),
   "occurredAt": zod.coerce.date(),
-  "moduleId": zod.number().int().nullable()
+  "moduleId": zod.number().int().nullable(),
+  "dueDate": zod.string().nullish(),
+  "workStatus": zod.string().optional(),
+  "planPhase": zod.string().optional()
 }))
 })),
   "unavailableCapabilities": zod.array(zod.string())

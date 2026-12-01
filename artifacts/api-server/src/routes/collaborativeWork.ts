@@ -42,7 +42,7 @@ router.get("/my-collaborative-work", requireAuth, async (req, res): Promise<void
     generatedAt: new Date(), academicYear, scopeLabel: workScopeLabel(user),
     modules: modules.slice(offset, offset + WORK_PAGE_SIZE), moduleTotal: modules.length,
     hasMoreModules: modules.length > offset + WORK_PAGE_SIZE, sources,
-    unavailableCapabilities: ["Planes de trabajo y documentos colaborativos: se incorporarán cuando estén disponibles, sin pendientes ni métricas provisionales."],
+    unavailableCapabilities: ["Los documentos colaborativos contextuales se incorporarán en una fase posterior."],
   }));
 });
 export default router;

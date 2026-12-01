@@ -311,6 +311,9 @@ function ItemRow({ it, moduleName }: { it: CollaborativeWorkItem; moduleName: st
           <span className={`block truncate text-sm ${it.state === "read" ? "text-muted-foreground" : "font-medium"}`}>{it.title}</span>
           <span className="block text-xs text-muted-foreground">
             {fmt(it.occurredAt)}{moduleName ? ` · ${moduleName}` : ""}
+            {it.workStatus ? ` · ${it.workStatus}` : ""}
+            {it.planPhase ? ` · ${it.planPhase}` : ""}
+            {it.dueDate ? ` · Vence: ${it.dueDate}` : ""}
           </span>
         </span>
       </Link>

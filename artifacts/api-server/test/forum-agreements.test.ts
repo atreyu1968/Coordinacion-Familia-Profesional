@@ -6,7 +6,7 @@ import {
   moduleMembershipsTable, forumThreadsTable, forumPostsTable, forumThreadReadsTable, forumThreadContextsTable,
   forumCollaborationsTable, forumCollaborationRevisionsTable, wikiPagesTable,
   forumAgreementsTable, forumAgreementRevisionsTable,
-  resourcesTable, resourceCurriculumTable, resourceLearningTargetsTable,
+  resourcesTable, resourceCurriculumTable, resourceLearningTargetsTable, moduleWorkPlansTable, moduleWorkDelegationsTable,
   forumDigestEventsTable,
 } from "@workspace/db";
 vi.mock("../src/lib/nextcloud", async importOriginal => ({
@@ -158,6 +158,39 @@ describe("Ficha de acuerdo y consulta versionada", () => {
     expect((await save({ editorIds: [] }, moderator)).status).toBe(403);
     expect((await request(app).put(path()).set(authHeader(admin.token)).send(old)).status).toBe(409);
     expect(state.agreement.sources[0].title).toBe("ENSAYO no oficial");
+  });
+  it("does not let a former synthesis moderator archive through a plan delegation", async () => {
+    const year = await getActiveAcademicYear();
+    const [plan] = await db.insert(moduleWorkPlansTable).values({
+      moduleId, schoolYear: year!, title: "Plan ficticio de regresión", fingerprint: "ensayo",
+    }).returning();
+    const [assignment] = await db.insert(teachingAssignmentsTable).values({
+      teacherId: moderator.user.id, centerId, moduleId, schoolYear: year!,
+    }).onConflictDoNothing().returning();
+    try {
+      await db.insert(moduleWorkDelegationsTable).values({
+        planId: plan.id, userId: moderator.user.id, grantorId: admin.user.id, kind: "delegation",
+        reason: "Ensayo de revocación de moderación", startsAt: new Date("2026-01-01"),
+        endsAt: new Date("2030-01-01"), acceptedAt: new Date(),
+      });
+      await db.update(moduleMembershipsTable).set({ forumModerator: false })
+        .where(and(eq(moduleMembershipsTable.moduleId, moduleId), eq(moduleMembershipsTable.userId, moderator.user.id)));
+      const workspace = await request(app).get(path()).set(authHeader(moderator.token));
+      expect(workspace.status).toBe(200);
+      expect(workspace.body.canEdit).toBe(true); // Accepted plan delegation, not synthesis authority.
+      expect(workspace.body.participants.find((p: any) => p.id === moderator.user.id).isModerator).toBe(false);
+      expect(workspace.body.agreement.editorIds).toContain(moderator.user.id); // Historical designation remains.
+      const archived = await request(app).put(path()).set(authHeader(moderator.token)).send(body({ status: "archivado" }));
+      expect(archived.status).toBe(403);
+      expect((await db.select().from(forumAgreementsTable).where(eq(forumAgreementsTable.threadId, threadId)))[0].status)
+        .not.toBe("archivado");
+    } finally {
+      await db.update(moduleMembershipsTable).set({ forumModerator: true })
+        .where(and(eq(moduleMembershipsTable.moduleId, moduleId), eq(moduleMembershipsTable.userId, moderator.user.id)));
+      await db.delete(moduleWorkDelegationsTable).where(eq(moduleWorkDelegationsTable.planId, plan.id));
+      await db.delete(moduleWorkPlansTable).where(eq(moduleWorkPlansTable.id, plan.id));
+      if (assignment) await db.delete(teachingAssignmentsTable).where(eq(teachingAssignmentsTable.id, assignment.id));
+    }
   });
   it("rejects unsafe sources, foreign posts, public shares and unconfigured provider hosts", async () => {
     for (const url of ["javascript:alert(1)", "https://example.test/s/token", "https://example.test/?access_token=x"]) {

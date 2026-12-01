@@ -34,6 +34,7 @@ import { toMeeting } from "../lib/mappers";
 import { resolveJaasCreds, buildJaasUrl, publicJitsiUrl } from "../lib/jaas";
 import { getSettings } from "../lib/settings";
 import { notifyUsers } from "../lib/notify";
+import { currentWorkUser, workCanOrganize } from "../lib/moduleWorkAccess";
 
 const router: IRouter = Router();
 
@@ -186,12 +187,17 @@ router.post("/meetings", requireAuth, async (req, res): Promise<void> => {
   const caller = req.user!;
   const data = parsed.data;
 
-  if (!(await canCreateFormsSurveys(caller))) {
+   const candidate = await currentWorkUser(caller.id);
+   const modularOrganization = data.audienceType === "module" && data.audienceIds?.length === 1
+     && !!candidate && await workCanOrganize(candidate, data.audienceIds[0]!);
+   if (!modularOrganization && !(await canCreateFormsSurveys(caller))) {
     res.status(403).json({ message: "Permiso denegado" });
     return;
   }
 
-  const audience = await validateAudience(
+   const audience = modularOrganization
+     ? { ok: true as const, audienceType: "module" as const, audienceIds: data.audienceIds! }
+     : await validateAudience(
     caller,
     data.audienceType,
     data.audienceIds,

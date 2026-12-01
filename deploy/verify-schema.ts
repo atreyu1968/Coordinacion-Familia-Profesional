@@ -52,6 +52,8 @@ const allowMissingUpgradeColumns =
 // Existing relations must match their columns/defaults. Only the explicitly
 // repairable task keys/indexes below may be absent before their migration.
 const additiveTables = [
+  "module_work_plans", "module_work_tasks", "module_work_participants",
+  "module_work_delegations", "module_work_history",
   "onboarding_years", "onboarding_contacts", "onboarding_operations", "onboarding_recipients",
   "forum_digest_events", "forum_digest_deliveries",
   "forum_agreements", "forum_agreement_revisions", "forum_agreement_positions", "forum_agreement_position_history",

@@ -16,6 +16,7 @@ import {
 } from "../lib/forumAgreementSupport";
 import { canonicalResourceUrl } from "./curriculumResources";
 import { enqueueForumDigest } from "../lib/forumDigestQueue";
+import { currentWorkUser, workHasDelegatedOrganization } from "../lib/moduleWorkAccess";
 
 const router = Router();
 type Agreement = typeof agreements.$inferSelect;
@@ -52,7 +53,9 @@ export async function workspace(threadId: number, moduleId: number, user: User) 
     current(db, threadId), structure(db, moduleId, user), agreementParticipants(moduleId),
   ]);
   const canDelegate = state.canConfigure;
-  const canEdit = canDelegate || !!a?.editorIds.includes(user.id) && participants.some(p => p.id === user.id && p.isModerator);
+  const freshUser = await currentWorkUser(user.id);
+  const planOrganizer = !!freshUser && await workHasDelegatedOrganization(freshUser, moduleId);
+  const canEdit = canDelegate || planOrganizer || !!a?.editorIds.includes(user.id) && participants.some(p => p.id === user.id && p.isModerator);
   const canPublish = canDelegate && ["superadmin", "coordinator"].includes(user.role);
   const currentRows = a ? await db.select({ position: positions, userName: usersTable.name }).from(positions)
     .leftJoin(usersTable, eq(usersTable.id, positions.userId)).where(and(eq(positions.agreementId, a.id), eq(positions.version, a.version)))
@@ -115,7 +118,15 @@ router.put(root, handle(async (req, res) => {
   let opened = false;
   await db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(1950, ${t.id})`);
+    const currentRights = await workspace(t.id, t.moduleId, user);
+    if (!currentRights.canEdit) throw new AgreementError(403, "La capacidad de organización ya no está vigente.");
     const before = await current(tx, t.id);
+    const currentSynthesisEditor = !!before?.editorIds.includes(user.id) &&
+      currentRights.participants.some(p => p.id === user.id && p.isModerator);
+    const planOnly = !currentRights.canDelegate && !currentSynthesisEditor;
+    if (planOnly && (CLOSED.includes(input.status) || ["archivado", "revision_normativa"].includes(input.status) || input.newVersion)) {
+      throw new AgreementError(403, "La delegación de organización permite preparar y consultar propuestas, no validar, cerrar ni publicar acuerdos.");
+    }
     if ((before?.revision ?? 0) !== input.revision) throw new AgreementError(409, "La ficha ha cambiado. Conserva tu texto y recarga la versión actual.");
     if (before && input.status === "archivado" && !input.newVersion) {
       const [a] = await tx.update(agreements).set({ status: "archivado", revision: before.revision + 1,
