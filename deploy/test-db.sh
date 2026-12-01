@@ -5,7 +5,7 @@ set -euo pipefail
 
 # Audit only: discard inherited database, provider and push credentials before
 # starting the existing temporary-cluster mechanism. Never source an app .env.
-if [[ ( "${1:-}" == "--collaboration-audit-only" || "${1:-}" == "--collaborative-work-only" ) && "${COORDINA_AUDIT_CLEAN:-}" != 1 ]]; then
+if [[ ( "${1:-}" == "--collaboration-audit-only" || "${1:-}" == "--collaborative-work-only" || "${1:-}" == "--teacher-onboarding-only" ) && "${COORDINA_AUDIT_CLEAN:-}" != 1 ]]; then
   exec env -i PATH="${PATH}" LANG=C.UTF-8 TMPDIR=/tmp \
     COORDINA_AUDIT_CLEAN=1 bash "$0" "${1}" "${2:-}"
 fi
@@ -64,7 +64,7 @@ seed_reference_data_database() {
     pnpm --filter @workspace/scripts run seed-reference-data
 }
 
-if [[ "${1:-}" == "--collaborative-work-only" ]]; then
+if [[ "${1:-}" == "--collaborative-work-only" || "${1:-}" == "--teacher-onboarding-only" ]]; then
   export HOME="${TEST_ROOT}/home" TMPDIR="${TEST_ROOT}/tmp"
   mkdir -m 700 "${HOME}" "${TEST_ROOT}/storage" "${TMPDIR}"
   export COORDINA_AUDIT_ROOT="${TEST_ROOT}"
@@ -81,12 +81,37 @@ if [[ "${1:-}" == "--collaborative-work-only" ]]; then
       AND current_setting('listen_addresses')='' AND inet_server_addr() IS NULL")"
   [[ "${identity}" == t ]] || { echo "Work test isolation identity failed" >&2; exit 1; }
   migrate_database coordina_collaborative_work
+  if [[ "${1:-}" == "--teacher-onboarding-only" ]]; then
+    # Exercise the existing-base upgrade, including preservation and rerun.
+    psql --no-password --no-psqlrc --set=ON_ERROR_STOP=1 "${DATABASE_URL}" <<'SQL'
+      INSERT INTO users(name,email,password_hash,role,status)
+        VALUES ('Ficticio conservar','onboarding-preserve@example.test','not-a-password','teacher','inactive');
+      CREATE TABLE onboarding_preservation AS SELECT row_to_json(u)::text AS snapshot FROM users u
+        WHERE email='onboarding-preserve@example.test';
+      UPDATE onboarding_years SET reference_date='2027-02-10' WHERE school_year='2026/2027';
+      DROP TABLE onboarding_recipients,onboarding_operations,onboarding_contacts;
+      ALTER TABLE invitations DROP COLUMN school_year;
+SQL
+  fi
   migrate_database coordina_collaborative_work
   psql --no-password --no-psqlrc --set=ON_ERROR_STOP=1 "${DATABASE_URL}" <<'SQL'
     INSERT INTO academic_years(name) VALUES ('2026/2027');
     INSERT INTO integration_settings(active_academic_year) VALUES ('2026/2027');
 SQL
-  pnpm --filter @workspace/api-server exec vitest run test/collaborative-work.test.ts
+  if [[ "${1:-}" == "--teacher-onboarding-only" ]]; then
+    psql --no-password --no-psqlrc --set=ON_ERROR_STOP=1 "${DATABASE_URL}" <<'SQL'
+      DO $$ BEGIN
+        IF (SELECT row_to_json(u)::text FROM users u WHERE email='onboarding-preserve@example.test')
+          IS DISTINCT FROM (SELECT snapshot FROM onboarding_preservation) THEN RAISE EXCEPTION 'Account/session changed'; END IF;
+        IF (SELECT reference_date FROM onboarding_years WHERE school_year='2026/2027') <> DATE '2027-02-10'
+          THEN RAISE EXCEPTION 'Reference overwritten'; END IF;
+      END $$;
+SQL
+    bash "${SCRIPT_DIR}/db.sh" migrate
+    pnpm --filter @workspace/api-server exec vitest run test/teacher-onboarding.test.ts test/users-bulk-email.test.ts test/invitations.test.ts
+  else
+    pnpm --filter @workspace/api-server exec vitest run test/collaborative-work.test.ts
+  fi
   exit 0
 fi
 

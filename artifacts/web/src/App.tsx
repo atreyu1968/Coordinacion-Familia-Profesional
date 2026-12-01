@@ -17,6 +17,7 @@ const RecuperarPage = lazy(() => import("@/pages/recuperar"));
 const DashboardPage = lazy(() => import("@/pages/dashboard"));
 const ConfiguracionPage = lazy(() => import("@/pages/configuracion"));
 const UsuariosPage = lazy(() => import("@/pages/usuarios"));
+const UsuariosIncorporacionPage = lazy(() => import("@/pages/usuarios-incorporacion"));
 const InvitacionesPage = lazy(() => import("@/pages/invitaciones"));
 const CentrosPage = lazy(() => import("@/pages/centros"));
 const CentroDetallePage = lazy(() => import("@/pages/centro-detalle"));
@@ -73,6 +74,7 @@ function AuthedRoutes() {
       <Suspense fallback={<RouteLoading />}>
         <Switch>
           <Route path="/" component={DashboardPage} />
+          <Route path="/usuarios/incorporacion" component={UsuariosIncorporacionPage} />
           <Route path="/usuarios" component={UsuariosPage} />
           <Route path="/invitaciones" component={InvitacionesPage} />
           <Route path="/centros" component={CentrosPage} />

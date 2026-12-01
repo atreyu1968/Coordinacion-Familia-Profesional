@@ -52,6 +52,7 @@ const allowMissingUpgradeColumns =
 // Existing relations must match their columns/defaults. Only the explicitly
 // repairable task keys/indexes below may be absent before their migration.
 const additiveTables = [
+  "onboarding_years", "onboarding_contacts", "onboarding_operations", "onboarding_recipients",
   "forum_digest_events", "forum_digest_deliveries",
   "forum_agreements", "forum_agreement_revisions", "forum_agreement_positions", "forum_agreement_position_history",
   "ai_knowledge_accounts",
@@ -489,7 +490,7 @@ for (const column of expected.columns) {
           "redirect_url", "missing_count", "failure_count", "incident_version",
           "resolved_at", "review_history"].includes(column.column)) ||
        (column.table === "invitations" &&
-         ["max_uses", "used_count"].includes(column.column)) ||
+         ["max_uses", "used_count", "school_year"].includes(column.column)) ||
         (column.table === "teacher_year_confirmations" &&
           column.column === "does_not_teach") ||
         (column.table === "module_memberships" &&

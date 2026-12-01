@@ -642,6 +642,11 @@ export default function UsuariosPage() {
             <Link href="/invitaciones">Gestionar invitaciones</Link>
           </Button>
         )}
+        {["superadmin", "coordinator", "department_head"].includes(user?.role ?? "") && (
+          <Button variant="outline" asChild>
+            <Link href="/usuarios/incorporacion" data-testid="link-incorporacion">Incorporación</Link>
+          </Button>
+        )}
         </div>
       </div>
 

@@ -16,7 +16,7 @@ import {
 import { requireAuth, requireRole, canInvite, hasScopeOver } from "../middlewares/auth";
 import { generateInvitationCode, getAppBaseUrl } from "../lib/auth";
 import { toInvitation } from "../lib/mappers";
-import { getActiveFamily } from "../lib/settings";
+import { getActiveFamily, getActiveAcademicYear } from "../lib/settings";
 
 const router: IRouter = Router();
 
@@ -149,6 +149,7 @@ router.post("/invitations", requireAuth, async (req, res): Promise<void> => {
       status: "pending",
       maxUses: parsed.data.maxUses === undefined ? 1 : parsed.data.maxUses,
       invitedBy: inviter.id,
+      schoolYear: await getActiveAcademicYear(),
       expiresAt,
     })
     .returning();

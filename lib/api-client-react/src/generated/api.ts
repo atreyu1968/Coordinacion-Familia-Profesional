@@ -171,6 +171,7 @@ import type {
   GetLmsScormSessionParams,
   GetMyCollaborativeWorkParams,
   GetMyTeachingProfileParams,
+  GetOnboardingParams,
   Group,
   HealthStatus,
   HiddenChatMessage,
@@ -268,6 +269,12 @@ import type {
   NormativaReview,
   Notification,
   OkResult,
+  OnboardingConfirmationInput,
+  OnboardingContactInput,
+  OnboardingOperation,
+  OnboardingReferenceInput,
+  OnboardingReminderInput,
+  OnboardingReport,
   OpenConfirmationInput,
   OpenConfirmationResult,
   PinForumThreadInput,
@@ -372,6 +379,532 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetOnboardingUrl = (params: GetOnboardingParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/onboarding?${stringifiedParams}` : `/api/onboarding`
+}
+
+export const getOnboarding = async (params: GetOnboardingParams, options?: Parameters<typeof customFetch>[1]): Promise<OnboardingReport> => {
+
+  return customFetch<OnboardingReport>(getGetOnboardingUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOnboardingQueryKey = (params?: GetOnboardingParams,) => {
+    return [
+    `/api/onboarding`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOnboardingQueryOptions = <TData = Awaited<ReturnType<typeof getOnboarding>>, TError = ErrorType<ErrorResponse>>(params: GetOnboardingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOnboardingQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOnboarding>>> = ({ signal }) => getOnboarding(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOnboardingQueryResult = NonNullable<Awaited<ReturnType<typeof getOnboarding>>>
+export type GetOnboardingQueryError = ErrorType<ErrorResponse>
+
+
+export function useGetOnboarding<TData = Awaited<ReturnType<typeof getOnboarding>>, TError = ErrorType<ErrorResponse>>(
+ params: GetOnboardingParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOnboarding>>,
+          TError,
+          Awaited<ReturnType<typeof getOnboarding>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOnboarding<TData = Awaited<ReturnType<typeof getOnboarding>>, TError = ErrorType<ErrorResponse>>(
+ params: GetOnboardingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOnboarding>>,
+          TError,
+          Awaited<ReturnType<typeof getOnboarding>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOnboarding<TData = Awaited<ReturnType<typeof getOnboarding>>, TError = ErrorType<ErrorResponse>>(
+ params: GetOnboardingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetOnboarding<TData = Awaited<ReturnType<typeof getOnboarding>>, TError = ErrorType<ErrorResponse>>(
+ params: GetOnboardingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboarding>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOnboardingQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetOnboardingReferenceUrl = () => {
+
+
+
+
+  return `/api/onboarding/reference`
+}
+
+export const setOnboardingReference = async (onboardingReferenceInput: OnboardingReferenceInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getSetOnboardingReferenceUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(onboardingReferenceInput)
+  }
+);}
+
+
+
+
+
+export const getSetOnboardingReferenceMutationKey = () => ['setOnboardingReference'] as const;
+
+export const getSetOnboardingReferenceMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setOnboardingReference>>, TError,SetOnboardingReferenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setOnboardingReference>>, TError,SetOnboardingReferenceMutationVariables, TContext> => {
+
+const mutationKey = getSetOnboardingReferenceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setOnboardingReference>>, SetOnboardingReferenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  setOnboardingReference(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetOnboardingReferenceMutationResult = NonNullable<Awaited<ReturnType<typeof setOnboardingReference>>>
+    export type SetOnboardingReferenceMutationBody = BodyType<OnboardingReferenceInput>
+    export type SetOnboardingReferenceMutationError = ErrorType<ErrorResponse>
+    export type SetOnboardingReferenceMutationVariables = {data: BodyType<OnboardingReferenceInput>}
+
+    export const useSetOnboardingReference = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setOnboardingReference>>, TError,SetOnboardingReferenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setOnboardingReference>>,
+        TError,
+        SetOnboardingReferenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetOnboardingReferenceMutationOptions(options), queryClient);
+    }
+
+export const getSetOnboardingContactUrl = () => {
+
+
+
+
+  return `/api/onboarding/contact`
+}
+
+export const setOnboardingContact = async (onboardingContactInput: OnboardingContactInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getSetOnboardingContactUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(onboardingContactInput)
+  }
+);}
+
+
+
+
+
+export const getSetOnboardingContactMutationKey = () => ['setOnboardingContact'] as const;
+
+export const getSetOnboardingContactMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setOnboardingContact>>, TError,SetOnboardingContactMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setOnboardingContact>>, TError,SetOnboardingContactMutationVariables, TContext> => {
+
+const mutationKey = getSetOnboardingContactMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setOnboardingContact>>, SetOnboardingContactMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  setOnboardingContact(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetOnboardingContactMutationResult = NonNullable<Awaited<ReturnType<typeof setOnboardingContact>>>
+    export type SetOnboardingContactMutationBody = BodyType<OnboardingContactInput>
+    export type SetOnboardingContactMutationError = ErrorType<ErrorResponse>
+    export type SetOnboardingContactMutationVariables = {data: BodyType<OnboardingContactInput>}
+
+    export const useSetOnboardingContact = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setOnboardingContact>>, TError,SetOnboardingContactMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setOnboardingContact>>,
+        TError,
+        SetOnboardingContactMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetOnboardingContactMutationOptions(options), queryClient);
+    }
+
+export const getPreviewOnboardingReminderUrl = () => {
+
+
+
+
+  return `/api/onboarding/reminders`
+}
+
+export const previewOnboardingReminder = async (onboardingReminderInput: OnboardingReminderInput, options?: Parameters<typeof customFetch>[1]): Promise<OnboardingOperation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<OnboardingOperation>(getPreviewOnboardingReminderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(onboardingReminderInput)
+  }
+);}
+
+
+
+
+
+export const getPreviewOnboardingReminderMutationKey = () => ['previewOnboardingReminder'] as const;
+
+export const getPreviewOnboardingReminderMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewOnboardingReminder>>, TError,PreviewOnboardingReminderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewOnboardingReminder>>, TError,PreviewOnboardingReminderMutationVariables, TContext> => {
+
+const mutationKey = getPreviewOnboardingReminderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewOnboardingReminder>>, PreviewOnboardingReminderMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewOnboardingReminder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewOnboardingReminderMutationResult = NonNullable<Awaited<ReturnType<typeof previewOnboardingReminder>>>
+    export type PreviewOnboardingReminderMutationBody = BodyType<OnboardingReminderInput>
+    export type PreviewOnboardingReminderMutationError = ErrorType<ErrorResponse>
+    export type PreviewOnboardingReminderMutationVariables = {data: BodyType<OnboardingReminderInput>}
+
+    export const usePreviewOnboardingReminder = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewOnboardingReminder>>, TError,PreviewOnboardingReminderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewOnboardingReminder>>,
+        TError,
+        PreviewOnboardingReminderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewOnboardingReminderMutationOptions(options), queryClient);
+    }
+
+export const getGetOnboardingReminderUrl = (id: string,) => {
+
+
+
+
+  return `/api/onboarding/reminders/${id}`
+}
+
+export const getOnboardingReminder = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<OnboardingOperation> => {
+
+  return customFetch<OnboardingOperation>(getGetOnboardingReminderUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOnboardingReminderQueryKey = (id: string,) => {
+    return [
+    `/api/onboarding/reminders/${id}`
+    ] as const;
+    }
+
+
+export const getGetOnboardingReminderQueryOptions = <TData = Awaited<ReturnType<typeof getOnboardingReminder>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboardingReminder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOnboardingReminderQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOnboardingReminder>>> = ({ signal }) => getOnboardingReminder(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOnboardingReminder>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOnboardingReminderQueryResult = NonNullable<Awaited<ReturnType<typeof getOnboardingReminder>>>
+export type GetOnboardingReminderQueryError = ErrorType<ErrorResponse>
+
+
+export function useGetOnboardingReminder<TData = Awaited<ReturnType<typeof getOnboardingReminder>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboardingReminder>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOnboardingReminder>>,
+          TError,
+          Awaited<ReturnType<typeof getOnboardingReminder>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOnboardingReminder<TData = Awaited<ReturnType<typeof getOnboardingReminder>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboardingReminder>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOnboardingReminder>>,
+          TError,
+          Awaited<ReturnType<typeof getOnboardingReminder>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOnboardingReminder<TData = Awaited<ReturnType<typeof getOnboardingReminder>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboardingReminder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetOnboardingReminder<TData = Awaited<ReturnType<typeof getOnboardingReminder>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOnboardingReminder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOnboardingReminderQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmOnboardingReminderUrl = (id: string,) => {
+
+
+
+
+  return `/api/onboarding/reminders/${id}`
+}
+
+export const confirmOnboardingReminder = async (id: string,
+    onboardingConfirmationInput: OnboardingConfirmationInput, options?: Parameters<typeof customFetch>[1]): Promise<OnboardingOperation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<OnboardingOperation>(getConfirmOnboardingReminderUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(onboardingConfirmationInput)
+  }
+);}
+
+
+
+
+
+export const getConfirmOnboardingReminderMutationKey = () => ['confirmOnboardingReminder'] as const;
+
+export const getConfirmOnboardingReminderMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmOnboardingReminder>>, TError,ConfirmOnboardingReminderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmOnboardingReminder>>, TError,ConfirmOnboardingReminderMutationVariables, TContext> => {
+
+const mutationKey = getConfirmOnboardingReminderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmOnboardingReminder>>, ConfirmOnboardingReminderMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  confirmOnboardingReminder(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmOnboardingReminderMutationResult = NonNullable<Awaited<ReturnType<typeof confirmOnboardingReminder>>>
+    export type ConfirmOnboardingReminderMutationBody = BodyType<OnboardingConfirmationInput>
+    export type ConfirmOnboardingReminderMutationError = ErrorType<ErrorResponse>
+    export type ConfirmOnboardingReminderMutationVariables = {id: string;data: BodyType<OnboardingConfirmationInput>}
+
+    export const useConfirmOnboardingReminder = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmOnboardingReminder>>, TError,ConfirmOnboardingReminderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof confirmOnboardingReminder>>,
+        TError,
+        ConfirmOnboardingReminderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmOnboardingReminderMutationOptions(options), queryClient);
+    }
 
 export const getGetMyCollaborativeWorkUrl = (params?: GetMyCollaborativeWorkParams,) => {
   const normalizedParams = new URLSearchParams();

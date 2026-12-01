@@ -8,6 +8,185 @@
 import * as zod from 'zod';
 
 
+export const getOnboardingQuerySchoolYearMax = 40;
+
+
+
+
+
+
+
+export const getOnboardingQueryStateDefault = `all`;
+
+export const GetOnboardingQueryParams = zod.object({
+  "schoolYear": zod.coerce.string().min(1).max(getOnboardingQuerySchoolYearMax),
+  "provinceId": zod.coerce.number().int().min(1).optional(),
+  "islandId": zod.coerce.number().int().min(1).optional(),
+  "municipalityId": zod.coerce.number().int().min(1).optional(),
+  "centerId": zod.coerce.number().int().min(1).optional(),
+  "cycleId": zod.coerce.number().int().min(1).optional(),
+  "moduleId": zod.coerce.number().int().min(1).optional(),
+  "state": zod.enum(['all', 'none', 'incomplete', 'incorporated']).default(getOnboardingQueryStateDefault)
+})
+
+export const GetOnboardingResponse = zod.object({
+  "schoolYear": zod.string(),
+  "referenceDate": zod.string().nullable(),
+  "metrics": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "definition": zod.string(),
+  "value": zod.number().int()
+})),
+  "centers": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "provinceId": zod.number().int().nullable(),
+  "islandId": zod.number().int().nullable(),
+  "municipalityId": zod.number().int().nullable(),
+  "state": zod.enum(['none', 'incomplete', 'incorporated']),
+  "heads": zod.number().int(),
+  "contacts": zod.number().int(),
+  "participants": zod.number().int(),
+  "people": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "role": zod.string(),
+  "registeredHead": zod.boolean(),
+  "complete": zod.boolean(),
+  "confirmed": zod.boolean(),
+  "participating": zod.boolean(),
+  "contactCapacity": zod.string().nullable(),
+  "authorization": zod.string().nullable()
+}))
+})),
+  "cycles": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string()
+})),
+  "modules": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string()
+}))
+})
+
+
+export const setOnboardingReferenceBodySchoolYearMax = 40;
+
+export const setOnboardingReferenceBodyReferenceDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const SetOnboardingReferenceBody = zod.object({
+  "schoolYear": zod.string().min(1).max(setOnboardingReferenceBodySchoolYearMax),
+  "referenceDate": zod.string().regex(setOnboardingReferenceBodyReferenceDateRegExp).nullable()
+})
+
+export const SetOnboardingReferenceResponse = zod.void()
+
+
+export const setOnboardingContactBodySchoolYearMax = 40;
+
+
+
+export const setOnboardingContactBodyAuthorizationMin = 5;
+export const setOnboardingContactBodyAuthorizationMax = 1000;
+
+
+
+export const SetOnboardingContactBody = zod.object({
+  "schoolYear": zod.string().min(1).max(setOnboardingContactBodySchoolYearMax),
+  "centerId": zod.number().int().min(1),
+  "userId": zod.number().int().min(1),
+  "capacity": zod.enum(['family_lead', 'sole_teacher', 'adapted_fp', 'liaison']),
+  "authorization": zod.string().min(setOnboardingContactBodyAuthorizationMin).max(setOnboardingContactBodyAuthorizationMax),
+  "authorized": zod.boolean()
+})
+
+export const SetOnboardingContactResponse = zod.void()
+
+
+export const previewOnboardingReminderBodySchoolYearMax = 40;
+
+
+export const previewOnboardingReminderBodyCenterIdsMax = 100;
+
+export const previewOnboardingReminderBodySubjectMax = 200;
+
+export const previewOnboardingReminderBodyMessageMax = 10000;
+
+
+
+export const PreviewOnboardingReminderBody = zod.object({
+  "schoolYear": zod.string().min(1).max(previewOnboardingReminderBodySchoolYearMax),
+  "centerIds": zod.array(zod.number().int().min(1)).min(1).max(previewOnboardingReminderBodyCenterIdsMax),
+  "subject": zod.string().min(1).max(previewOnboardingReminderBodySubjectMax),
+  "message": zod.string().min(1).max(previewOnboardingReminderBodyMessageMax)
+})
+
+export const PreviewOnboardingReminderResponse = zod.object({
+  "id": zod.string(),
+  "schoolYear": zod.string(),
+  "subject": zod.string(),
+  "message": zod.string(),
+  "status": zod.string(),
+  "deliveries": zod.array(zod.object({
+  "userId": zod.number().int(),
+  "centerId": zod.number().int(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['preview', 'sending', 'accepted', 'pending', 'failed', 'skipped'])
+}))
+})
+
+
+export const GetOnboardingReminderParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const GetOnboardingReminderResponse = zod.object({
+  "id": zod.string(),
+  "schoolYear": zod.string(),
+  "subject": zod.string(),
+  "message": zod.string(),
+  "status": zod.string(),
+  "deliveries": zod.array(zod.object({
+  "userId": zod.number().int(),
+  "centerId": zod.number().int(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['preview', 'sending', 'accepted', 'pending', 'failed', 'skipped'])
+}))
+})
+
+
+export const ConfirmOnboardingReminderParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const ConfirmOnboardingReminderBody = zod.object({
+  "confirmed": zod.literal(true)
+})
+
+export const ConfirmOnboardingReminderResponse = zod.object({
+  "id": zod.string(),
+  "schoolYear": zod.string(),
+  "subject": zod.string(),
+  "message": zod.string(),
+  "status": zod.string(),
+  "deliveries": zod.array(zod.object({
+  "userId": zod.number().int(),
+  "centerId": zod.number().int(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "reason": zod.string(),
+  "status": zod.enum(['preview', 'sending', 'accepted', 'pending', 'failed', 'skipped'])
+}))
+})
+
+
 /**
  * @summary Actividad personal autorizada del curso activo, sin caché compartida
  */

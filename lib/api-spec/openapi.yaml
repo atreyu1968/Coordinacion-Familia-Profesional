@@ -50,6 +50,118 @@ tags:
     description: Private coordinator task follow-up from minutes, messages and email
 
 paths:
+  /onboarding:
+    get:
+      operationId: getOnboarding
+      tags: [users]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: schoolYear, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 40 } }
+        - { name: provinceId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: islandId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: municipalityId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: centerId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: cycleId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: moduleId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: state, in: query, schema: { type: string, enum: [all, none, incomplete, incorporated], default: all } }
+      responses:
+        "200":
+          description: Recuentos únicos y centros del ámbito actual
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnboardingReport" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /onboarding/reference:
+    put:
+      operationId: setOnboardingReference
+      tags: [users]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OnboardingReferenceInput" }
+      responses:
+        "204": { description: Referencia guardada sin efectos sobre cuentas }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /onboarding/contact:
+    put:
+      operationId: setOnboardingContact
+      tags: [users]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OnboardingContactInput" }
+      responses:
+        "204": { description: Interlocución actualizada sin cambiar el rol }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /onboarding/reminders:
+    post:
+      operationId: previewOnboardingReminder
+      tags: [users]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OnboardingReminderInput" }
+      responses:
+        "201":
+          description: Previsualización persistida; no envía correo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnboardingOperation" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /onboarding/reminders/{id}:
+    get:
+      operationId: getOnboardingReminder
+      tags: [users]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Resultado privado de una operación
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnboardingOperation" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: confirmOnboardingReminder
+      tags: [users]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OnboardingConfirmationInput" }
+      responses:
+        "200":
+          description: Resultado registrado; aceptado por transporte no implica entrega
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnboardingOperation" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
   /my-collaborative-work:
     get:
       operationId: getMyCollaborativeWork
@@ -6699,6 +6811,107 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    OnboardingReferenceInput:
+      type: object
+      required: [schoolYear, referenceDate]
+      properties:
+        schoolYear: { type: string, minLength: 1, maxLength: 40 }
+        referenceDate: { type: [string, "null"], pattern: '^\d{4}-\d{2}-\d{2}$' }
+    OnboardingContactInput:
+      type: object
+      required: [schoolYear, centerId, userId, capacity, authorization, authorized]
+      properties:
+        schoolYear: { type: string, minLength: 1, maxLength: 40 }
+        centerId: { type: integer, minimum: 1 }
+        userId: { type: integer, minimum: 1 }
+        capacity: { type: string, enum: [family_lead, sole_teacher, adapted_fp, liaison] }
+        authorization: { type: string, minLength: 5, maxLength: 1000 }
+        authorized: { type: boolean }
+    OnboardingReminderInput:
+      type: object
+      required: [schoolYear, centerIds, subject, message]
+      properties:
+        schoolYear: { type: string, minLength: 1, maxLength: 40 }
+        centerIds: { type: array, minItems: 1, maxItems: 100, items: { type: integer, minimum: 1 } }
+        subject: { type: string, minLength: 1, maxLength: 200 }
+        message: { type: string, minLength: 1, maxLength: 10000 }
+    OnboardingConfirmationInput:
+      type: object
+      required: [confirmed]
+      properties:
+        confirmed: { type: boolean, enum: [true] }
+    OnboardingMetric:
+      type: object
+      required: [key, label, definition, value]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        definition: { type: string }
+        value: { type: integer }
+    OnboardingPerson:
+      type: object
+      required: [id, name, email, role, registeredHead, complete, confirmed, participating, contactCapacity, authorization]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string }
+        registeredHead: { type: boolean }
+        complete: { type: boolean }
+        confirmed: { type: boolean }
+        participating: { type: boolean }
+        contactCapacity: { type: [string, "null"] }
+        authorization: { type: [string, "null"] }
+    OnboardingCenter:
+      type: object
+      required: [id, name, provinceId, islandId, municipalityId, state, heads, contacts, participants, people]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        provinceId: { type: [integer, "null"] }
+        islandId: { type: [integer, "null"] }
+        municipalityId: { type: [integer, "null"] }
+        state: { type: string, enum: [none, incomplete, incorporated] }
+        heads: { type: integer }
+        contacts: { type: integer }
+        participants: { type: integer }
+        people: { type: array, items: { $ref: "#/components/schemas/OnboardingPerson" } }
+    OnboardingOption:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    OnboardingReport:
+      type: object
+      required: [schoolYear, referenceDate, metrics, centers, cycles, modules]
+      properties:
+        schoolYear: { type: string }
+        referenceDate: { type: [string, "null"] }
+        metrics: { type: array, items: { $ref: "#/components/schemas/OnboardingMetric" } }
+        centers: { type: array, items: { $ref: "#/components/schemas/OnboardingCenter" } }
+        cycles: { type: array, items: { $ref: "#/components/schemas/OnboardingOption" } }
+        modules: { type: array, items: { $ref: "#/components/schemas/OnboardingOption" } }
+    OnboardingDelivery:
+      type: object
+      required: [userId, centerId, name, email, reason, status]
+      properties:
+        userId: { type: integer }
+        centerId: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        reason: { type: string }
+        status: { type: string, enum: [preview, sending, accepted, pending, failed, skipped] }
+    OnboardingOperation:
+      type: object
+      required: [id, schoolYear, subject, message, status, deliveries]
+      properties:
+        id: { type: string }
+        schoolYear: { type: string }
+        subject: { type: string }
+        message: { type: string }
+        status: { type: string }
+        deliveries: { type: array, items: { $ref: "#/components/schemas/OnboardingDelivery" } }
     CollaborativeWorkLink:
       type: object
       required: [label, href]

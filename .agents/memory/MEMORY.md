@@ -89,6 +89,7 @@
 - [Integraciones simultáneas](merge-validation.md) — revisar también fuera de las marcas de conflicto; validar las migraciones en una base aislada.
 - [Reautenticación solo cuando haga falta](session-invalidation-policy.md) — las actualizaciones rutinarias conservan sesiones; el cierre masivo se activa solo expresamente.
 - [Colaboración intercentros](intercentros-collaboration.md) — ampliación limitada a Administración y Gestión; propuestas de referencia sin aprobación institucional automática.
+- [Incorporación docente](onboarding-policy.md) — referencia por curso sin bloqueos; interlocución contextual explícita, sin inferir autorización ni verificación de correo.
 - [Salida de terminal Ubuntu](ubuntu-terminal-stdout.md) — en el VPS, stdout de la sesión puede ir a /dev/tty1; dirigir diagnósticos a stderr.
 - [Administración de Nextcloud](nextcloud-administration.md) — el superadministrador de la plataforma debe tener también administración global en Nextcloud.
 - [Fuentes de oferta formativa](training-offer-official-sources.md) — el portal puede adelantar el próximo curso; planificación y autorización no prueban oferta impartida.

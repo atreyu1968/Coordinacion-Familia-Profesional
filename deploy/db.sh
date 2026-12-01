@@ -503,6 +503,7 @@ apply_schema() {
     # The exit code is not trusted: verify the entire expected schema after it.
     ensure_uuid_function
     apply_empty_schema
+    run_psql --file="${SCRIPT_DIR}/migrations/teacher-onboarding.sql"
     verify_catalog
   elif [[ "${has_public_objects}" == "t" ]]; then
     # Existing deployments never go through Drizzle's reconciliation engine.
@@ -536,6 +537,7 @@ apply_schema() {
     run_psql --file="${SCRIPT_DIR}/migrations/notification-targets.sql"
     run_psql --file="${SCRIPT_DIR}/migrations/wiki-link-checks.sql"
     run_psql --file="${SCRIPT_DIR}/migrations/wiki-link-resolutions.sql"
+    run_psql --file="${SCRIPT_DIR}/migrations/teacher-onboarding.sql"
     verify_catalog
   else
     fail "Could not classify user-defined objects in the public schema."

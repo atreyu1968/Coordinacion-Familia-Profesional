@@ -19,6 +19,7 @@ export const invitationsTable = pgTable("invitations", {
   maxUses: integer("max_uses").default(1),
   usedCount: integer("used_count").notNull().default(0),
   invitedBy: integer("invited_by"),
+  schoolYear: text("school_year"),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true })

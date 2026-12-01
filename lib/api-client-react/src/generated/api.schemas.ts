@@ -5,6 +5,168 @@
  * Coordina ADG API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface OnboardingReferenceInput {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  schoolYear: string;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  referenceDate: string | null;
+}
+
+export type OnboardingContactInputCapacity = typeof OnboardingContactInputCapacity[keyof typeof OnboardingContactInputCapacity];
+
+
+export const OnboardingContactInputCapacity = {
+  family_lead: 'family_lead',
+  sole_teacher: 'sole_teacher',
+  adapted_fp: 'adapted_fp',
+  liaison: 'liaison',
+} as const;
+
+export interface OnboardingContactInput {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  schoolYear: string;
+  /** @minimum 1 */
+  centerId: number;
+  /** @minimum 1 */
+  userId: number;
+  capacity: OnboardingContactInputCapacity;
+  /**
+     * @minLength 5
+     * @maxLength 1000
+     */
+  authorization: string;
+  authorized: boolean;
+}
+
+export interface OnboardingReminderInput {
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  schoolYear: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     * @items.minimum 1
+     */
+  centerIds: number[];
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  subject: string;
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  message: string;
+}
+
+export interface OnboardingConfirmationInput {
+  confirmed: true;
+}
+
+export interface OnboardingMetric {
+  key: string;
+  label: string;
+  definition: string;
+  value: number;
+}
+
+export interface OnboardingPerson {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  registeredHead: boolean;
+  complete: boolean;
+  confirmed: boolean;
+  participating: boolean;
+  /** @nullable */
+  contactCapacity: string | null;
+  /** @nullable */
+  authorization: string | null;
+}
+
+export type OnboardingCenterState = typeof OnboardingCenterState[keyof typeof OnboardingCenterState];
+
+
+export const OnboardingCenterState = {
+  none: 'none',
+  incomplete: 'incomplete',
+  incorporated: 'incorporated',
+} as const;
+
+export interface OnboardingCenter {
+  id: number;
+  name: string;
+  /** @nullable */
+  provinceId: number | null;
+  /** @nullable */
+  islandId: number | null;
+  /** @nullable */
+  municipalityId: number | null;
+  state: OnboardingCenterState;
+  heads: number;
+  contacts: number;
+  participants: number;
+  people: OnboardingPerson[];
+}
+
+export interface OnboardingOption {
+  id: number;
+  name: string;
+}
+
+export interface OnboardingReport {
+  schoolYear: string;
+  /** @nullable */
+  referenceDate: string | null;
+  metrics: OnboardingMetric[];
+  centers: OnboardingCenter[];
+  cycles: OnboardingOption[];
+  modules: OnboardingOption[];
+}
+
+export type OnboardingDeliveryStatus = typeof OnboardingDeliveryStatus[keyof typeof OnboardingDeliveryStatus];
+
+
+export const OnboardingDeliveryStatus = {
+  preview: 'preview',
+  sending: 'sending',
+  accepted: 'accepted',
+  pending: 'pending',
+  failed: 'failed',
+  skipped: 'skipped',
+} as const;
+
+export interface OnboardingDelivery {
+  userId: number;
+  centerId: number;
+  name: string;
+  email: string;
+  reason: string;
+  status: OnboardingDeliveryStatus;
+}
+
+export interface OnboardingOperation {
+  id: string;
+  schoolYear: string;
+  subject: string;
+  message: string;
+  status: string;
+  deliveries: OnboardingDelivery[];
+}
+
 export interface CollaborativeWorkLink {
   label: string;
   href: string;
@@ -4901,6 +5063,49 @@ export type MunicipalityQueryParameter = number;
 export type CenterQueryParameter = number;
 
 export type SearchQueryParameter = string;
+
+export type GetOnboardingParams = {
+/**
+ * @minLength 1
+ * @maxLength 40
+ */
+schoolYear: string;
+/**
+ * @minimum 1
+ */
+provinceId?: number;
+/**
+ * @minimum 1
+ */
+islandId?: number;
+/**
+ * @minimum 1
+ */
+municipalityId?: number;
+/**
+ * @minimum 1
+ */
+centerId?: number;
+/**
+ * @minimum 1
+ */
+cycleId?: number;
+/**
+ * @minimum 1
+ */
+moduleId?: number;
+state?: GetOnboardingState;
+};
+
+export type GetOnboardingState = typeof GetOnboardingState[keyof typeof GetOnboardingState];
+
+
+export const GetOnboardingState = {
+  all: 'all',
+  none: 'none',
+  incomplete: 'incomplete',
+  incorporated: 'incorporated',
+} as const;
 
 export type GetMyCollaborativeWorkParams = {
 /**
